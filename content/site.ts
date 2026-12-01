@@ -25,15 +25,11 @@ export const site = {
   locale: "en_IN",
   language: "en-IN",
 
-  /** The product app (not linked yet). */
+  /** The product app. */
   appUrl,
-  /**
-   * Where "Start free" and "Sign in" go. For now both open the contact page
-   * (owner decision, 22 Nov 2026). Switch to `${appUrl}/signup` and
-   * `${appUrl}/login` when the app domain is live.
-   */
-  signupUrl: "/contact",
-  loginUrl: "/contact",
+  /** "Start free" and "Sign in" open the app (linked 1 Dec 2026, once the app domain went live). */
+  signupUrl: `${appUrl}/signup`,
+  loginUrl: `${appUrl}/login`,
 
   /** Contact form POST endpoint (for example Formspree). Empty means fall back to mailto:. */
   contactEndpoint: process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "",
