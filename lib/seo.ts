@@ -117,8 +117,11 @@ export function organizationJsonLd() {
     logo: absoluteUrl("/logo.png"),
     email: site.email,
     description: site.description,
-    ...(company.legalName ? { legalName: company.legalName } : {}),
+    legalName: company.legalName || company.operator,
     ...(company.phone ? { telephone: company.phone } : {}),
+    ...(company.udyam
+      ? { identifier: { "@type": "PropertyValue", propertyID: "Udyam registration", value: company.udyam } }
+      : {}),
     ...(address
       ? {
           address: {

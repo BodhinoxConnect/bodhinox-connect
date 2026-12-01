@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { company, formatAddress } from "@/content/company";
+import { company, formatAddress, phoneHref } from "@/content/company";
 import { site } from "@/content/site";
 
 /** The support email as a visible mailto link. */
@@ -30,11 +30,14 @@ export function ContactDetails() {
       <li>
         Email: <SupportEmail />
       </li>
-      {company.legalName ? <li>Legal name: {company.legalName}</li> : null}
-      {address ? <li>Postal address: {address}</li> : null}
+      <li>
+        Product: {company.brand}, operated by {company.legalName || company.operator}
+      </li>
+      {company.udyam ? <li>Udyam registration: {company.udyam}</li> : null}
+      {address ? <li>Registered address: {address}</li> : null}
       {company.phone ? (
         <li>
-          Phone: <a href={`tel:${company.phone}`}>{company.phone}</a>
+          Phone: <a href={phoneHref()}>{company.phone}</a>
         </li>
       ) : null}
       <li>

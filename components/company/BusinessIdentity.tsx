@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { company, formatAddress } from "@/content/company";
+import { company, formatAddress, phoneHref } from "@/content/company";
 import { site } from "@/content/site";
 import { cx } from "@/components/ui/cx";
 
@@ -17,13 +17,14 @@ export function BusinessIdentity({ className }: { className?: string }) {
     { label: "Operated by", value: company.operator },
     ...(company.legalName ? [{ label: "Legal name", value: company.legalName }] : []),
     { label: "Country", value: company.country },
+    ...(company.udyam ? [{ label: "Udyam registration", value: company.udyam }] : []),
     ...(address ? [{ label: "Registered address", value: address }] : []),
     ...(company.phone
       ? [
           {
             label: "Phone",
             value: (
-              <a href={`tel:${company.phone}`} className="text-primary underline underline-offset-4 hover:text-primary-hover">
+              <a href={phoneHref()} className="text-primary underline underline-offset-4 hover:text-primary-hover">
                 {company.phone}
               </a>
             ),

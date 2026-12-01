@@ -96,7 +96,7 @@ const platform = [
   },
   {
     href: "/whatsapp-business-platform",
-    title: "Official WhatsApp Business Platform",
+    title: "Built on Meta's WhatsApp Business Platform",
     body: "Your own numbers on Meta's Cloud API, connected with Embedded Signup, with approved templates and the 24-hour window.",
     icon: BadgeCheck,
   },
@@ -113,7 +113,7 @@ export default function Page() {
             <Eyebrow>Features</Eyebrow>
             <h1 className="mt-4 text-hero">One workspace for WhatsApp, Instagram and selling in chat</h1>
             <p className="mx-auto mt-6 max-w-2xl text-lead text-muted-foreground">
-              Bodhinox Connect runs on the official WhatsApp Business Platform. Your team inbox, CRM, forms, Instagram
+              Bodhinox Connect is built on Meta&apos;s WhatsApp Business Platform (Cloud API). Your team inbox, CRM, forms, Instagram
               automation, chatbot flows, campaigns, ads reporting, KHAGA AI agents, online store and bookings live in one
               place, so you answer faster, sell more in chat and spend less time on repeat work.
             </p>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ContactDetails, OperatorSentence, SupportEmail } from "@/components/legal/LegalBits";
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
+import { company, formatAddress } from "@/content/company";
 import { legalLinks } from "@/content/nav";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
@@ -66,7 +67,7 @@ const sections: LegalSection[] = [
           <li>
             <strong>Conversations:</strong> messages sent and received on connected WhatsApp numbers and Instagram
             accounts, including text, images, video, audio, documents, locations, form answers and delivery and read
-            receipts; internal notes and assignments. Instagram messaging is coming soon; this policy already covers it.
+            receipts; internal notes and assignments. This policy covers both WhatsApp and Instagram.
           </li>
           <li>
             <strong>Campaigns, templates, flows and automations</strong> the workspace creates, and their delivery
@@ -189,9 +190,18 @@ const sections: LegalSection[] = [
           </li>
           <li>
             <strong>Service providers (processors)</strong> that run parts of the service for us, under contracts that
-            limit their use of the data to that purpose: cloud hosting and database (Railway), file and media storage,
-            email delivery, payment processing (Razorpay), form handling for this website&apos;s contact form, and AI
-            processing (see <a href="#ai-processing">section 4, AI processing</a>).
+            limit their use of the data to that purpose:
+            <ul>
+              <li>Railway: hosting and database for the {site.name} app;</li>
+              <li>Meta: the WhatsApp and Instagram platforms that carry the workspace&apos;s messages;</li>
+              <li>
+                Google: Gemini AI, when a workspace turns AI on (see <a href="#ai-processing">section 4, AI
+                processing</a>), and Google sign-in, if you use it;
+              </li>
+              <li>Razorpay: payment processing;</li>
+              <li>our email delivery and file storage providers;</li>
+              <li>Vercel: hosting for this website ({site.domain}).</li>
+            </ul>
           </li>
           <li>
             <strong>Services the workspace connects</strong> (Meta, Razorpay, Shiprocket, Shopify, WooCommerce, Zoom, AI
@@ -357,9 +367,13 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>
-          For privacy questions, requests and grievances, write to <SupportEmail />. We acknowledge requests within 3
-          working days and complete verified requests within 30 days.
+          For privacy questions, requests and grievances, write to <SupportEmail />.
         </p>
+        <p>
+          <strong>Grievance Officer</strong>, {company.operator}, {formatAddress()}. Email: <SupportEmail />. We
+          acknowledge within 3 working days and resolve verified requests within 30 days.
+        </p>
+        <h3>Business details</h3>
         <ContactDetails />
       </>
     ),
@@ -382,8 +396,8 @@ export default function Page() {
             receives for its customers.
           </p>
           <p>
-            {site.name} is a customer messaging and CRM service for businesses: a shared WhatsApp inbox (with Instagram
-            coming soon) with contacts, pipelines, campaigns, automations and chatbots, AI replies, appointments, a store
+            {site.name} is a customer messaging and CRM service for businesses: a shared inbox for WhatsApp and Instagram
+            with contacts, pipelines, campaigns, automations and chatbots, AI replies, appointments, a store
             with payments and shipping, and analytics. It is provided from India and is built to meet the Digital
             Personal Data Protection Act, 2023 and the Information Technology Act, 2000.
           </p>

@@ -13,7 +13,7 @@ export const demoWorkspace = {
   owner: "Ananya Rao",
   ownerInitials: "AR",
   workspaceLabel: "Prakriti's workspace",
-  number: "+91 98450 21734",
+  number: "+91 98•••• 1734",
   instagram: "@prakriti.naturals",
   shopUrl: "prakriti.shop/s/naturals",
   dailyLimit: "10,000 / day",

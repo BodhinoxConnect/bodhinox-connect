@@ -1,8 +1,8 @@
 # Bodhinox Connect
 
-> Bodhinox Connect is a WhatsApp and Instagram CRM and marketing platform for Indian businesses. One workspace holds a shared inbox for WhatsApp and Instagram, contacts and sales pipelines, campaigns and templates, visual chatbot flows, KHAGA AI agents, click-to-WhatsApp ads reporting, an online store with Razorpay payments and Shiprocket shipping, and appointment booking. It is built on Meta's official WhatsApp Business Platform (Cloud API). Plans are priced in INR per month, before 18% GST.
+> Bodhinox Connect is a WhatsApp and Instagram CRM and marketing platform for Indian businesses. One workspace holds a shared inbox for WhatsApp and Instagram, contacts and sales pipelines, campaigns and templates, visual chatbot flows, KHAGA AI agents, click-to-WhatsApp ads reporting, an online store with Razorpay payments and Shiprocket shipping, and appointment booking. It is built on Meta's WhatsApp Business Platform (Cloud API). Plans are priced in INR per month, before 18% GST.
 
-Bodhinox Connect is operated by Bodhinox, India. It is not affiliated with or endorsed by Meta. WhatsApp, Instagram and Meta are trademarks of Meta Platforms, Inc.
+Bodhinox Connect is operated by Bodhinox (Udyam registration UDYAM-AP-09-0078130), Boddavalasa, 19-124 Kondaveeti Sanakararao Narasannapeta 1, Narasannapeta, Andhra Pradesh 532421, India. Phone +91 76758 16040, email contact@bodhinoxconnect.in. It is not affiliated with or endorsed by Meta. WhatsApp, Instagram and Meta are trademarks of Meta Platforms, Inc.
 
 ## Pricing
 
@@ -11,7 +11,7 @@ Bodhinox Connect is operated by Bodhinox, India. It is not affiliated with or en
 - Scale: ₹7,999 a month, for multi-team businesses with high volume
 - Enterprise: from ₹24,999 a month, with custom limits
 - Billing monthly, quarterly (10% off) or yearly (20% off). Prices exclude 18% GST.
-- WhatsApp message charges are passed on at Meta's published rate with zero markup.
+- Meta bills WhatsApp message charges directly to the customer's own payment method in WhatsApp Manager, at Meta's published rates. Bodhinox adds no markup.
 - No fee on store orders or paid bookings.
 - 14-day free trial of Growth, no card needed.
 - Full comparison: https://www.bodhinoxconnect.in/pricing
@@ -49,7 +49,7 @@ Bodhinox Connect is operated by Bodhinox, India. It is not affiliated with or en
 ## Company
 
 - [About](https://www.bodhinoxconnect.in/about)
-- [Contact](https://www.bodhinoxconnect.in/contact): udaykumar@bodhinox.com
+- [Contact](https://www.bodhinoxconnect.in/contact): contact@bodhinoxconnect.in
 - [Sitemap](https://www.bodhinoxconnect.in/sitemap)
 
 ## Optional

@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/Container";
 import { site } from "@/content/site";
 
 const proofPoints = [
-  "Official WhatsApp Business Platform",
+  "Built on Meta's WhatsApp Business Platform (Cloud API)",
   "WhatsApp + Instagram in one inbox",
   "Zero markup on Meta message charges",
   "INR billing and GST invoices",
@@ -69,6 +69,7 @@ export function Hero() {
           </div>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" aria-hidden />
         </div>
+        <p className="mt-3 text-center text-micro text-muted-foreground">Sample data</p>
       </Container>
     </section>
   );

@@ -10,7 +10,7 @@ import "./globals.css";
 
 const defaultTitle = "WhatsApp CRM and Business API for India | Bodhinox Connect";
 const defaultDescription =
-  "Run your WhatsApp inbox, campaigns, chatbot flows, AI agent, store and Razorpay payments in one place. Built on the official WhatsApp Business Platform.";
+  "Run your WhatsApp inbox, campaigns, chatbot flows, AI agent, store and Razorpay payments in one place. Built on Meta's WhatsApp Business Platform (Cloud API).";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

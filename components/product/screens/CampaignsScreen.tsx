@@ -61,7 +61,7 @@ function HealthBar() {
         <span className="font-medium text-foreground">≈ 6,180</span>
       </span>
       <span className="ml-auto flex items-center gap-1.5 text-[12px] text-muted-foreground">
-        <span className="size-1.5 rounded-full bg-success" /> +91 98450 21734 · Connected
+        <span className="size-1.5 rounded-full bg-success" /> +91 98•••• 1734 · Connected
       </span>
     </div>
   );

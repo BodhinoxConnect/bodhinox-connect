@@ -1,6 +1,6 @@
 # Bodhinox Connect: website master prompt and design plan
 
-Status: **LOCKED (2026-11-10).** Domain **https://bodhinoxconnect.in**, support email **udaykumar@bodhinox.com**. The website is built inside `bodhinox_Connect/` only; that folder is the Vercel project root. Sections 12 to 15 (Meta standards, SEO, design revisions, build rules) override anything earlier that disagrees.
+Status: **LOCKED (2026-11-10).** Domain **https://bodhinoxconnect.in**, support email **contact@bodhinoxconnect.in**. The website is built inside `bodhinox_Connect/` only; that folder is the Vercel project root. Sections 12 to 15 (Meta standards, SEO, design revisions, build rules) override anything earlier that disagrees.
 
 ---
 
@@ -97,7 +97,7 @@ bodhinox_Connect/
 The logo is on the left. Navigation: Features · Solutions · Pricing · Contact. On the right are **Sign in** (text) and **Start free** (copper button). The header is sticky with a cream blur; on mobile it becomes a slide-down menu. There is a light/dark toggle.
 
 ### Home (`/`), in order
-1. **Hero.** H1 "Every customer conversation, connected." Sub-copy: "Run your WhatsApp inbox, campaigns, automation, AI agent and store in one place, and turn chats into sales." CTAs: **Start free** and **Book a demo**. Proof chips: "Official WhatsApp Business Platform (Cloud API)", "Setup in minutes", "Made for Indian businesses (INR, GST, Razorpay)". The visual is a live-looking inbox mock-up where messages animate in gently.
+1. **Hero.** H1 "Every customer conversation, connected." Sub-copy: "Run your WhatsApp inbox, campaigns, automation, AI agent and store in one place, and turn chats into sales." CTAs: **Start free** and **Book a demo**. Proof chips: "Built on Meta's WhatsApp Business Platform (Cloud API)", "Setup in minutes", "Made for Indian businesses (INR, GST, Razorpay)". The visual is a live-looking inbox mock-up where messages animate in gently.
 2. **Problem to outcome strip.** Three short cards: *Missed chats → every message answered*, *Manual follow-ups → automated journeys*, *Scattered tools → one platform*.
 3. **Six pillars.** A grid with an icon, title, two lines and a "See more" link to `/features#…` for each:
    - Shared team inbox
@@ -214,7 +214,7 @@ The pricing page must say: *"WhatsApp conversation charges are billed by Meta at
 ## 7. Content rules (must follow)
 
 - **Claim only what is built.** No invented customer logos, testimonials, ratings or user counts. Illustrative numbers are labelled as such.
-- **WhatsApp and Meta brand:** say "built on the official WhatsApp Business Platform" and do not imply that Meta endorses or partners with us. No "Official Meta Partner" or "Tech Provider" claims until Meta approves them. Use the WhatsApp name in text only; do not use the WhatsApp logo as our logo.
+- **WhatsApp and Meta brand:** say "Built on Meta's WhatsApp Business Platform (Cloud API)" (never a bare "Official" claim) and do not imply that Meta endorses or partners with us. No "Official Meta Partner" or "Tech Provider" claims until Meta approves them. Use the WhatsApp name in text only; do not use the WhatsApp logo as our logo.
 - **Avoid in our name and logo:** "WhatsApp" and the green WhatsApp glyph.
 - **Legal pages** must match the app's published policies.
 
@@ -276,7 +276,7 @@ The pricing page must say: *"WhatsApp conversation charges are billed by Meta at
 
 Meta reviewers open the website to confirm three things: the business is real, the app does what the review says, and the legal URLs entered in the app dashboard work. The site must meet every item below.
 
-- **Business identity.** Show the business name in every page footer, on About and on Contact. The legal entity name, registered address and phone come from `content/company.ts`, and each renders only when filled in. **Never invent a legal name, address, CIN or GSTIN.** Defaults: brand "Bodhinox Connect", operator "Bodhinox", country India, email udaykumar@bodhinox.com.
+- **Business identity.** Show the business name in every page footer, on About and on Contact. The legal entity name, registered address and phone come from `content/company.ts`, and each renders only when filled in. **Never invent a legal name, address, CIN or GSTIN.** Defaults: brand "Bodhinox Connect", operator "Bodhinox", country India, email contact@bodhinoxconnect.in.
 - **Contact page.** Show the support email as visible text, plus the address and phone when set, and a contact form.
 - **Required public legal pages.** Link them from every footer, at stable URLs for the Meta app dashboard:
   - `/privacy`: the privacy policy, including WhatsApp and Meta data and data from connected accounts
@@ -304,7 +304,7 @@ Meta reviewers open the website to confirm three things: the business is real, t
   - The footer notice reads: "WhatsApp and Meta are trademarks of Meta Platforms, Inc. Bodhinox Connect is not affiliated with or endorsed by Meta."
   - No partner badges and no partnership claims.
 - **Cookies.** No tracking or analytics cookies by default, and the privacy policy says so; no cookie banner is needed. If analytics are added later, add consent first.
-- **Legal text.** Adapt it from the app's published policies (`../content/legal/privacy.md`, `terms.md`, `data-deletion.md`), using the product name "Bodhinox Connect", the domain bodhinoxconnect.in and the email udaykumar@bodhinox.com. Keep the substance and never weaken a commitment.
+- **Legal text.** Adapt it from the app's published policies (`../content/legal/privacy.md`, `terms.md`, `data-deletion.md`), using the product name "Bodhinox Connect", the domain bodhinoxconnect.in and the email contact@bodhinoxconnect.in. Keep the substance and never weaken a commitment.
 - **Configured links.** "Start free" and "Sign in" use `NEXT_PUBLIC_APP_URL`, defaulting to `https://app.bodhinoxconnect.in`, until the owner points it at the real app.
 
 ## 13. SEO and Google ranking

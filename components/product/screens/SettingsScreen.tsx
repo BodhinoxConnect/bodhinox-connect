@@ -307,7 +307,7 @@ export function RolesCard({ height }: { height?: number }) {
 export function NumbersHealthCard({ height }: { height?: number }) {
   const numbers = [
     { number: demoWorkspace.number, name: "Prakriti Naturals", quality: "High", tier: "10K / day", primary: true },
-    { number: "+91 80471 90256", name: "Prakriti Consultations", quality: "Medium", tier: "10K / day", primary: false },
+    { number: "+91 80•••• 0256", name: "Prakriti Consultations", quality: "Medium", tier: "10K / day", primary: false },
   ];
   return (
     <MCard className="w-[520px] overflow-hidden text-left shadow-soft">

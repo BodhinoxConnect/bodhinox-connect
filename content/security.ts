@@ -90,7 +90,7 @@ export const privacyControls: SecurityPoint[] = [
 export const messagingCompliance: SecurityPoint[] = [
   {
     icon: MessageCircle,
-    title: "Official Cloud API",
+    title: "WhatsApp Cloud API",
     body: "Built on Meta's WhatsApp Business Platform. You connect your own number with Embedded Signup; no unofficial apps or phone bridges.",
   },
   {

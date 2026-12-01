@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
-import { company, formatAddress } from "@/content/company";
+import { company, formatAddress, phoneHref } from "@/content/company";
 import { footerNav } from "@/content/nav";
 import { site } from "@/content/site";
 
@@ -28,8 +28,9 @@ export function Footer() {
                 Operated by {owner}, {company.country}
               </span>
               {address ? <span className="block">{address}</span> : null}
+              {company.udyam ? <span className="block">Udyam registration: {company.udyam}</span> : null}
               {company.phone ? (
-                <a className="block hover:text-foreground" href={`tel:${company.phone}`}>
+                <a className="block hover:text-foreground" href={phoneHref()}>
                   {company.phone}
                 </a>
               ) : null}
