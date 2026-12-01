@@ -3,14 +3,14 @@ import { ContactForm } from "@/components/company/ContactForm";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
-import { company, formatAddress } from "@/content/company";
+import { company, formatAddress, phoneHref } from "@/content/company";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Contact us and book a demo",
   description:
-    "Book a demo of Bodhinox Connect or ask about plans, setup and WhatsApp onboarding. Write to udaykumar@bodhinox.com or use the contact form on this page.",
+    "Book a demo of Bodhinox Connect or ask about plans, setup and WhatsApp onboarding. Write to contact@bodhinoxconnect.in or use the contact form on this page.",
   path: "/contact",
 });
 
@@ -52,11 +52,14 @@ export default function Page() {
               <span className="block text-muted-foreground">
                 Operated by {company.legalName || company.operator}, {company.country}
               </span>
-              {address ? <span className="block text-muted-foreground">{address}</span> : null}
+              {company.udyam ? (
+                <span className="block text-muted-foreground">Udyam registration: {company.udyam}</span>
+              ) : null}
+              {address ? <span className="block text-muted-foreground">Registered address: {address}</span> : null}
               {company.phone ? (
                 <span className="block">
                   Phone:{" "}
-                  <a href={`tel:${company.phone}`} className={linkClass}>
+                  <a href={phoneHref()} className={linkClass}>
                     {company.phone}
                   </a>
                 </span>

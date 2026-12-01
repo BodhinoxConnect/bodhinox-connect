@@ -99,11 +99,11 @@ export const integrationGroups: IntegrationGroup[] = [
   {
     id: "meta",
     title: "Meta",
-    blurb: "The official Meta platforms, connected from inside the app.",
+    blurb: "Meta's platforms, connected from inside the app.",
     items: [
       {
         name: "WhatsApp Business Platform",
-        line: "Connect your own numbers with Meta's Embedded Signup on the official Cloud API.",
+        line: "Connect your own numbers with Meta's Embedded Signup on Meta's WhatsApp Cloud API.",
         icon: MessageCircle,
         status: "available",
         href: "/whatsapp-business-platform",

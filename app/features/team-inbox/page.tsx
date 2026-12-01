@@ -200,7 +200,7 @@ export default function Page() {
           free for 14 days with your own number, then add seats when you need them.
         </p>
         <p>
-          Because the inbox runs on the official WhatsApp Business Platform, the 24-hour customer service window applies.
+          Because the inbox runs on Meta&apos;s WhatsApp Business Platform, the 24-hour customer service window applies.
           Inside it you can reply freely. Once it closes, you start the conversation again with an approved template.
         </p>
       </CopySection>

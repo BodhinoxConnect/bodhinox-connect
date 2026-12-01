@@ -89,11 +89,13 @@ export default function Page() {
                   Meta&apos;s Embedded Signup. The account and number stay in that business&apos;s Meta business portfolio.
                 </li>
                 <li>
-                  For WhatsApp messaging we use two core permissions: <code>whatsapp_business_messaging</code> to send and
-                  receive messages, and <code>whatsapp_business_management</code> to manage templates and phone numbers. A
-                  few other Meta permissions are asked for only when you turn on the feature that needs them.
+                  For WhatsApp messaging we request two permissions: <code>whatsapp_business_messaging</code> to send and
+                  receive messages, and <code>whatsapp_business_management</code> to manage templates and phone numbers.
                 </li>
-                <li>WhatsApp message charges are set by Meta and passed on at Meta&apos;s published rate with zero markup. Our plan prices do not include them.</li>
+                <li>
+                  Meta bills WhatsApp message charges directly to your own payment method in WhatsApp Manager, at
+                  Meta&apos;s published rates. Bodhinox adds no markup. Our plan prices do not include them.
+                </li>
                 <li>
                   A business can disconnect at any time, from {site.name} or from Meta, and can delete its data from{" "}
                   {site.name}.
@@ -163,10 +165,8 @@ export default function Page() {
                       <code>whatsapp_business_messaging</code>
                     </td>
                     <td>
-                      Sends the messages your team, campaigns, flows and AI agent write: text, media, templates, buttons,
-                      lists, product messages and WhatsApp Forms. Receives your customers&apos; messages and the sent,
-                      delivered, read and failed status of every message you send, so they appear in your inbox and
-                      reports.
+                      Sends the messages your team, campaigns, flows and AI agent write, and receives your customers&apos;
+                      replies and delivery statuses so they appear in your inbox.
                     </td>
                   </tr>
                   <tr>
@@ -174,37 +174,16 @@ export default function Page() {
                       <code>whatsapp_business_management</code>
                     </td>
                     <td>
-                      Reads your WhatsApp Business Account and its phone numbers, quality rating and messaging limit.
-                      Creates and submits the message templates you build, reads their review status and category, and
-                      deletes templates when you ask. Creates and publishes the WhatsApp Forms (Meta Flows) you build. Registers phone numbers and subscribes {site.name} to account updates,
-                      such as template reviews, quality changes and account notices.
+                      Manages your WhatsApp Business Account: phone numbers, quality rating, message templates and their
+                      Meta review status.
                     </td>
                   </tr>
                 </tbody>
               </table>
-              <h3 id="other-permissions">Other Meta permissions, used only if you turn on the feature</h3>
               <p>
-                These are asked for in a separate Meta permission window, at the moment you switch the feature on. If you
-                never use the feature, {site.name} never asks for them.
+                Meta Ads, catalogue and Instagram features ask for their own Meta permissions, in a separate Meta window,
+                only when you connect them.
               </p>
-              <ul>
-                <li>
-                  <code>catalog_management</code>: syncs your Meta catalogue so you can send product messages.
-                </li>
-                <li>
-                  <code>whatsapp_business_manage_events</code>: sends the conversion events you choose to enable back to
-                  Meta.
-                </li>
-                <li>
-                  <code>ads_read</code>: reads results for your click-to-WhatsApp ads, so you can see which ads start
-                  chats.
-                </li>
-                <li>
-                  <code>leads_retrieval</code>, <code>pages_read_engagement</code>, <code>pages_manage_metadata</code> and{" "}
-                  <code>pages_manage_ads</code>: receive the answers people submit in your Facebook lead forms, so the
-                  leads appear as contacts.
-                </li>
-              </ul>
               <p>
                 We use this access only to run the features you use in your workspace. We do not use it to message anyone
                 on our own behalf, and we do not read or change accounts, Pages or ad accounts you did not select.
@@ -245,8 +224,8 @@ export default function Page() {
               <ul>
                 <li>
                   <strong>Meta</strong> charges for WhatsApp messages, per message, based on the template category and the
-                  recipient&apos;s country, at Meta&apos;s published rates. We pass these charges on at exactly Meta&apos;s
-                  rate, with zero markup, from a prepaid wallet in your workspace. Under Meta&apos;s current pricing, each
+                  recipient&apos;s country, at Meta&apos;s published rates. Meta bills these charges directly to your own
+                  payment method in WhatsApp Manager. Bodhinox adds no markup. Under Meta&apos;s current pricing, each
                   number gets 1,000 free service replies a month inside the 24-hour customer service window, and messages
                   customers send you are free.
                 </li>

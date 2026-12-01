@@ -88,7 +88,7 @@ public/brand/           logo.svg, logo-dark.svg, mark.svg, favicon.svg
 
 - **Copy:** plain, specific, short sentences for an Indian business owner. No hype words, no exclamation marks, no em-dash asides, no "not X but Y".
 - **Claims:** only what `content/features.ts` lists. Instagram is "Coming soon" (`comingSoon`). No testimonials, customer logos, user counts or ratings. Made-up numbers carry the caption "Illustrative figures".
-- **Meta:** say "built on the official WhatsApp Business Platform". No partner or Tech Provider claims, no WhatsApp or Meta logos, "WhatsApp" only used descriptively.
+- **Meta:** say "Built on Meta's WhatsApp Business Platform (Cloud API)"; never a bare "Official" claim. Meta bills WhatsApp message charges directly to the customer's own payment method; Bodhinox adds no markup. No partner or Tech Provider claims, no WhatsApp or Meta logos, "WhatsApp" only used descriptively.
 - **Layout:** left-aligned and editorial. Hero sized to its content, never `100vh`. Cards only for real objects (plans, mock-up windows, templates). Numbered markers only for the four-step "How it works". No emoji markers. No gradient heroes, no accent bars on cards.
 - **Motion:** only the hero chat (`<ChatThread animate />`) and 200ms hovers. Never hide content waiting for scroll.
 - **Accessibility:** one `<h1>` per page, headings in order, labelled form fields, real `<a>` links with descriptive text, `<details>`/`<summary>` for FAQs.

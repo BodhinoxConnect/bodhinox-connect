@@ -211,7 +211,7 @@ export const launchOffer = {
 
 /** Must appear on the pricing page. */
 export const pricingNote =
-  "Prices are in Indian rupees per month and exclude 18% GST. WhatsApp message charges are passed on at Meta's published rate with zero markup, from a prepaid wallet.";
+  "Prices are in Indian rupees per month and exclude 18% GST. Meta bills WhatsApp message charges directly to your own payment method in WhatsApp Manager, at Meta's published rates. Bodhinox adds no markup.";
 
 export const trialNote = "14-day free trial of Growth. No card needed.";
 

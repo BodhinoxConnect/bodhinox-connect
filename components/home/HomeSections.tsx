@@ -381,7 +381,7 @@ export function AdsAndChannels() {
           </Link>
         </div>
         <div className="flex flex-col rounded-3xl border border-border bg-card p-6 sm:p-8">
-          <Badge tone="success" className="self-start">Official platform</Badge>
+          <Badge tone="success" className="self-start">WhatsApp Cloud API</Badge>
           <h2 className="mt-4 text-[1.75rem] leading-tight tracking-[-0.025em]">Your numbers, healthy and in plain sight</h2>
           <p className="mt-3 text-muted-foreground">
             Connect your own numbers with Meta&apos;s Embedded Signup. Quality, messaging limit and name status stay

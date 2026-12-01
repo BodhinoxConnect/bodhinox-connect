@@ -20,7 +20,7 @@ const whyCheaper = [
   {
     icon: Wallet,
     title: "Zero markup on messages",
-    body: "Meta's charges are passed on at Meta's own rate from a prepaid wallet. Many providers add 10 to 30%.",
+    body: "Meta bills WhatsApp message charges directly to your own payment method in WhatsApp Manager, at Meta's published rates. Bodhinox adds no markup. Many providers add 10 to 30%.",
   },
   {
     icon: Gift,
@@ -151,8 +151,9 @@ export default function PricingPage() {
               Meta charges per delivered template message, by category (marketing, utility or authentication) and the
               customer&apos;s country. Each number gets 1,000 free service replies a month inside the 24-hour window;
               after that Meta charges replies at its utility rate. Messages customers send you are free, and so are
-              replies after a click-to-WhatsApp ad within Meta&apos;s free entry window. We pass every charge on at
-              Meta&apos;s published rate with zero markup, and show a campaign&apos;s cost before you send it.
+              replies after a click-to-WhatsApp ad within Meta&apos;s free entry window. Meta bills these charges
+              directly to your own payment method in WhatsApp Manager, at Meta&apos;s published rates. Bodhinox adds no
+              markup, and shows a campaign&apos;s cost before you send it.
             </p>
             <p>
               <Link

@@ -22,13 +22,13 @@ export const platformNav: (NavLink & { description: string })[] = [
   { label: "Integrations", href: "/integrations", description: "Shopify, WooCommerce, Razorpay, Shiprocket" },
   { label: "Developers", href: "/developers", description: "Public API and signed webhooks" },
   { label: "Security", href: "/security", description: "Isolation, roles, 2FA, audit log" },
-  { label: "WhatsApp Business Platform", href: "/whatsapp-business-platform", description: "Built on Meta's official Cloud API" },
+  { label: "WhatsApp Business Platform", href: "/whatsapp-business-platform", description: "Built on Meta's WhatsApp Cloud API" },
 ];
 
 /** The Resources menu. */
 export const resourcesNav: (NavLink & { description: string })[] = [
   { label: "Guides", href: "/guides", description: "WhatsApp Business API, campaigns and chatbots" },
-  { label: "WhatsApp Business Platform", href: "/whatsapp-business-platform", description: "How we use the official API" },
+  { label: "WhatsApp Business Platform", href: "/whatsapp-business-platform", description: "How we use Meta's Cloud API" },
   { label: "Security", href: "/security", description: "How we protect your data" },
   { label: "About", href: "/about", description: "Who builds Bodhinox Connect" },
   { label: "Contact", href: "/contact", description: "Book a demo or ask a question" },

@@ -18,8 +18,8 @@ const sections: LegalSection[] = [
     title: "1. The service",
     content: (
       <p>
-        {site.name} is a customer messaging and CRM service for businesses: a shared inbox for WhatsApp (with Instagram
-        coming soon), contacts and pipelines, campaigns and templates, automations, chatbots and forms, AI replies,
+        {site.name} is a customer messaging and CRM service for businesses: a shared inbox for WhatsApp and Instagram,
+        contacts and pipelines, campaigns and templates, automations, chatbots and forms, AI replies,
         appointments, a store with payments and shipping, analytics and an API. Features depend on your plan. We may
         improve or change features; we will not remove a core feature of a paid plan during a period you have paid for
         without notice and, where it matters, a fair remedy.
@@ -167,7 +167,8 @@ const sections: LegalSection[] = [
         </li>
         <li>
           Charges from connected platforms (for example Meta’s message charges, payment gateway fees, shipping charges or
-          AI usage on your own key) are between you and that platform.
+          AI usage on your own key) are between you and that platform. Meta bills WhatsApp message charges directly to
+          your own payment method in WhatsApp Manager, at Meta’s published rates; we add no markup.
         </li>
       </ul>
     ),
@@ -277,6 +278,7 @@ const sections: LegalSection[] = [
     content: (
       <>
         <p>Questions about these terms: write to us.</p>
+        <h3>Business details</h3>
         <ContactDetails />
       </>
     ),

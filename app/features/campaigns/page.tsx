@@ -138,8 +138,8 @@ export default function Page() {
           opt-outs, so people who asked you to stop keep getting messages.
         </p>
         <p>
-          WhatsApp marketing works when the right message reaches the right person at a sensible time, through the
-          official platform, and you can see what happened afterwards. It also helps to know the rule underneath: when a
+          WhatsApp marketing works when the right message reaches the right person at a sensible time, through
+          Meta&apos;s WhatsApp Business Platform, and you can see what happened afterwards. It also helps to know the rule underneath: when a
           customer messages you, a 24-hour customer service window opens and you can reply freely. Outside that window, a
           business can only start a conversation with a template Meta has approved. Campaigns are built around that rule.
         </p>

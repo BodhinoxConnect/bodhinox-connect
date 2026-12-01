@@ -15,7 +15,7 @@ export const homeFaqs: Faq[] = [
   {
     question: "Do I need the WhatsApp Business API to use it?",
     answer:
-      "Bodhinox Connect is built on the official WhatsApp Business Platform (Cloud API). You connect your own WhatsApp Business Account and phone number through Meta's Embedded Signup from inside the app. You do not need a separate API provider, and the account and number stay yours.",
+      "Bodhinox Connect is built on Meta's WhatsApp Business Platform (Cloud API). You connect your own WhatsApp Business Account and phone number through Meta's Embedded Signup from inside the app. You do not need a separate API provider, and the account and number stay yours.",
   },
   {
     question: "Does it work with Instagram too?",
@@ -25,7 +25,7 @@ export const homeFaqs: Faq[] = [
   {
     question: "Who pays for WhatsApp messages?",
     answer:
-      "Meta charges per delivered message by category (marketing, utility, authentication). We pass those charges on at Meta's own published rate with zero markup, from a prepaid wallet. Incoming messages are free, and each number gets 1,000 free service replies a month.",
+      "Meta charges per delivered message by category (marketing, utility, authentication). Meta bills WhatsApp message charges directly to your own payment method in WhatsApp Manager, at Meta's published rates. Bodhinox adds no markup. Incoming messages are free, and each number gets 1,000 free service replies a month.",
   },
   {
     question: "Can I sell and take payments in the chat?",
@@ -53,7 +53,7 @@ export const pricingFaqs: Faq[] = [
   {
     question: "Do you add a markup on WhatsApp messages?",
     answer:
-      "No. You pay exactly what Meta charges, from a prepaid wallet, with zero markup. Meta charges per delivered message by category: marketing, utility and authentication. We show the category and cost of a campaign before you send it.",
+      "No. Meta bills WhatsApp message charges directly to your own payment method in WhatsApp Manager, at Meta's published rates. Bodhinox adds no markup. Meta charges per delivered message by category: marketing, utility and authentication. We show the category and cost of a campaign before you send it.",
   },
   {
     question: "Are replies to customers free?",
@@ -78,7 +78,7 @@ export const pricingFaqs: Faq[] = [
   {
     question: "Can I change or cancel my plan?",
     answer:
-      "Upgrades take effect at once and are charged pro rata. Downgrades and cancellations take effect at the end of the paid period. Your contacts, chats and settings stay as they are, and any wallet balance stays in your account.",
+      "Upgrades take effect at once and are charged pro rata. Downgrades and cancellations take effect at the end of the paid period. Your contacts, chats and settings stay as they are.",
   },
   {
     question: "Do you charge a fee on store orders or bookings?",

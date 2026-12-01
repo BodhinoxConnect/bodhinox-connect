@@ -26,8 +26,10 @@ export type Company = {
   legalName?: string;
   /** Registered address. Leave undefined until confirmed. */
   address?: CompanyAddress;
-  /** Public business phone in E.164, for example "+91XXXXXXXXXX". Leave empty until confirmed. */
+  /** Public business phone as displayed, for example "+91 XXXXX XXXXX". Leave empty until confirmed. */
   phone?: string;
+  /** Udyam registration number. This is not a GSTIN. */
+  udyam?: string;
 };
 
 export const company: Company = {
@@ -35,17 +37,28 @@ export const company: Company = {
   operator: "Bodhinox",
   country: "India",
   countryCode: "IN",
-  email: "udaykumar@bodhinox.com",
-  // TODO(owner): fill these in from the registration documents.
+  email: "contact@bodhinoxconnect.in",
+  // No separate legal name is published; the operator name is used.
   legalName: "",
-  address: undefined,
-  phone: "",
+  address: {
+    street: "Boddavalasa, 19-124 Kondaveeti Sanakararao Narasannapeta 1",
+    locality: "Narasannapeta",
+    region: "Andhra Pradesh",
+    postalCode: "532421",
+    country: "India",
+  },
+  phone: "+91 76758 16040",
+  udyam: "UDYAM-AP-09-0078130",
 };
 
-/** One-line address for display, or null when no address is set. */
+/** tel: link for the phone number, spaces removed. */
+export function phoneHref(phone = company.phone): string {
+  return `tel:${(phone ?? "").replace(/\s+/g, "")}`;
+}
+
+/** One-line address for display, or null when no address is set. State and PIN are joined with a space. */
 export function formatAddress(address = company.address): string | null {
   if (!address) return null;
-  return [address.street, address.locality, address.region, address.postalCode, address.country]
-    .filter(Boolean)
-    .join(", ");
+  const regionPin = [address.region, address.postalCode].filter(Boolean).join(" ");
+  return [address.street, address.locality, regionPin, address.country].filter(Boolean).join(", ");
 }
