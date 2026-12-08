@@ -7,6 +7,7 @@ import {
   changeStatus,
   deleteNote,
   editNote,
+  emailCandidate,
   scheduleInterview,
   setInterviewOutcome,
   updateInterview,
@@ -17,6 +18,55 @@ import { cx } from "@/components/ui/cx";
 import { describe, Field, Select, TextArea, TextInput } from "@/components/ui/form";
 import { applicationStatuses, interviewModes, interviewOutcomes, type ApplicationStatus, type InterviewMode } from "@/content/careers";
 import { canMove, reasonRequired, transitions } from "@/lib/careers/transitions";
+
+/* ------------------------------------------------------------ emails */
+
+/** Preview link plus a Send button behind a confirm. Used for status and interview emails. */
+export function EmailCandidateButton({
+  applicationId,
+  kind,
+  interviewId = null,
+  label,
+  to,
+  sentAt,
+}: {
+  applicationId: string;
+  kind: string;
+  interviewId?: string | null;
+  label: string;
+  to: string;
+  /** Already-formatted date of the last send, if any. */
+  sentAt?: string | null;
+}) {
+  const preview = `/bodhidesk/files/email-preview/${applicationId}?kind=${kind}${interviewId ? `&interview=${interviewId}` : ""}`;
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <a href={preview} target="_blank" rel="noopener" className={buttonClasses({ variant: "ghost", size: "sm" })}>
+        Preview
+      </a>
+      <ActionButton
+        variant={sentAt ? "secondary" : "primary"}
+        run={() => emailCandidate(applicationId, kind, interviewId)}
+        confirm={{
+          title: sentAt ? `Send "${label}" again?` : `Send "${label}"?`,
+          body: (
+            <>
+              This email goes to <strong>{to}</strong> now. It cannot be called back.{" "}
+              <a href={preview} target="_blank" rel="noopener" className="text-primary hover:underline">
+                Preview it first
+              </a>
+              {sentAt ? `. It was already sent on ${sentAt}.` : "."}
+            </>
+          ),
+          confirmLabel: "Send email",
+        }}
+      >
+        {sentAt ? "Send again" : `Email ${label.toLowerCase()}`}
+      </ActionButton>
+      {sentAt ? <span className="text-micro text-muted-foreground">Sent {sentAt}</span> : null}
+    </div>
+  );
+}
 
 /* ------------------------------------------------------------ status */
 
@@ -37,12 +87,7 @@ export function StatusActions({ id, status, role }: { id: string; status: Applic
               needsReason || to === "hired"
                 ? {
                     title: `${label}?`,
-                    body:
-                      to === "rejected"
-                        ? "The candidate is emailed a polite note that they were not selected. Your reason is not included."
-                        : to === "hired"
-                          ? "The candidate is emailed a welcome note."
-                          : undefined,
+                    body: "Nothing is emailed. Send the candidate an update from Email the candidate when you are ready.",
                     inputLabel: needsReason ? "Reason (only the team sees this)" : "Note (optional)",
                     inputRequired: needsReason,
                     confirmLabel: label,
@@ -54,7 +99,7 @@ export function StatusActions({ id, status, role }: { id: string; status: Applic
           </ActionButton>
         );
       })}
-      <p className="basis-full text-small text-muted-foreground">The candidate is emailed about each move, except Withdrawn.</p>
+      <p className="basis-full text-small text-muted-foreground">Moving a candidate does not email them. Send updates from Email the candidate.</p>
     </div>
   );
 }

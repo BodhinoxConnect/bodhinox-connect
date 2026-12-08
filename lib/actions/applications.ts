@@ -11,6 +11,10 @@ import {
   deleteNote as deleteNoteRow,
   deleteResume as deleteResumeRow,
   editNote as editNoteRow,
+  INTERVIEW_EMAILS,
+  STATUS_EMAILS,
+  sendCandidateEmail as sendCandidateEmailRow,
+  type CandidateEmailKind,
   scheduleInterview as scheduleInterviewRow,
   setInterviewOutcome as setInterviewOutcomeRow,
   updateInterview as updateInterviewRow,
@@ -149,5 +153,17 @@ export async function deleteApplications(ids: string[]): Promise<ActionResult> {
   if (!Array.isArray(ids) || ids.length === 0) return { ok: false, message: "Nothing selected." };
   const res = await deleteApplicationsRows(admin, ids.map(String));
   revalidatePath("/bodhidesk", "layout");
+  return res;
+}
+
+const emailKinds = [...STATUS_EMAILS, ...INTERVIEW_EMAILS] as [CandidateEmailKind, ...CandidateEmailKind[]];
+
+/** An admin sends a candidate email by hand. Nothing but "application received" is automatic. */
+export async function emailCandidate(applicationId: string, kind: string, interviewId: string | null): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  const k = z.enum(emailKinds).safeParse(kind);
+  if (!k.success) return { ok: false, message: "Unknown email." };
+  const res = await sendCandidateEmailRow(admin, applicationId, k.data, interviewId);
+  if (res.ok) refresh(applicationId);
   return res;
 }

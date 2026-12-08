@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/admin/ActionButton";
-import { InterviewForm, InterviewRowTools, NoteComposer, NoteTools, StatusActions } from "@/components/admin/CandidateTools";
+import { EmailCandidateButton, InterviewForm, InterviewRowTools, NoteComposer, NoteTools, StatusActions } from "@/components/admin/CandidateTools";
 import { Card, PageHeader, SafeLink, StatusBadge } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/Badge";
 import { buttonClasses } from "@/components/ui/Button";
 import { applicationStatuses, interviewModes, interviewOutcomes, noticePeriods } from "@/content/careers";
 import { deleteApplications, deleteResume } from "@/lib/actions/applications";
 import { formatBytes, formatDate, formatDateTime, toIstInput } from "@/lib/careers/format";
-import { getApplication, getInterviews, getNotes, getTimeline, type TimelineEvent } from "@/lib/server/applications";
+import { getApplication, getInterviews, getNotes, getSentEmails, getTimeline, STATUS_EMAILS, type SentEmail, type TimelineEvent } from "@/lib/server/applications";
 import { requireAdmin } from "@/lib/server/auth";
 
 export const metadata = { title: "Candidate" };
@@ -33,6 +33,8 @@ function eventText(e: TimelineEvent): string {
       return "Resume deleted";
     case "note_added":
       return "Note added";
+    case "email_sent":
+      return `Emailed: ${typeof e.detail?.subject === "string" ? e.detail.subject : "update"}`;
     default:
       return e.type.replace(/_/g, " ");
   }
@@ -43,7 +45,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const { id } = await params;
   const app = await getApplication(admin, id);
   if (!app) notFound();
-  const [interviews, notes, timeline] = await Promise.all([getInterviews(app.id), getNotes(app.id), getTimeline(app.id)]);
+  const [interviews, notes, timeline, sent] = await Promise.all([getInterviews(app.id), getNotes(app.id), getTimeline(app.id), getSentEmails(app.id)]);
+  /** Last send of a kind (for one interview, when given), as a display date. */
+  const lastSent = (kind: SentEmail["kind"], interviewId: string | null = null) => {
+    const hit = sent.find((m) => m.kind === kind && (interviewId === null || m.interviewId === interviewId));
+    return hit ? formatDateTime(hit.at) : null;
+  };
+  const statusEmailKind = (STATUS_EMAILS as readonly string[]).includes(app.status) ? (app.status as (typeof STATUS_EMAILS)[number]) : null;
   const isOwner = admin.role === "owner";
   const canSchedule = ["new", "shortlisted", "interview_scheduled", "qualified", "on_hold"].includes(app.status);
 
@@ -102,6 +110,47 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <StatusActions id={app.id} status={app.status} role={admin.role} />
           </Card>
 
+          <Card title="Email the candidate">
+            <p className="-mt-2 mb-4 text-small text-muted-foreground">
+              Only the &ldquo;application received&rdquo; email goes out on its own. Everything else is sent from here, when you choose. Preview shows the exact email.
+            </p>
+            {statusEmailKind ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-small">
+                  <span className="font-medium">{applicationStatuses[statusEmailKind].label} update</span>
+                  <span className="text-muted-foreground"> · matches the current status</span>
+                </p>
+                <EmailCandidateButton
+                  applicationId={app.id}
+                  kind={statusEmailKind}
+                  label={`${applicationStatuses[statusEmailKind].label} update`}
+                  to={app.email}
+                  sentAt={lastSent(statusEmailKind)}
+                />
+              </div>
+            ) : (
+              <p className="text-small text-muted-foreground">
+                There is no status email for {applicationStatuses[app.status].label}.{interviews.length ? " Interview emails are under each interview below." : ""}
+              </p>
+            )}
+            {sent.length ? (
+              <div className="mt-5 border-t border-border pt-4">
+                <h3 className="mb-2 text-micro font-semibold tracking-wide text-muted-foreground uppercase">Sent</h3>
+                <ul className="space-y-2 text-small">
+                  {sent.map((m, i) => (
+                    <li key={i}>
+                      <p>{m.subject}</p>
+                      <p className="text-micro text-muted-foreground">
+                        {formatDateTime(m.at)}
+                        {m.by ? ` · ${m.by}` : ""}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </Card>
+
           <Card title="Interviews">
             {interviews.length ? (
               <ol className="-mt-2 mb-6 divide-y divide-border">
@@ -121,6 +170,20 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
                     ) : null}
                     {iv.location ? <p className="text-small text-muted-foreground">{iv.location}</p> : null}
                     {iv.notes ? <p className="mt-1 text-small whitespace-pre-line text-muted-foreground">{iv.notes}</p> : null}
+                    {iv.outcome === "pending" || iv.outcome === "cancelled" ? (
+                      <div className="mt-3">
+                        {iv.outcome === "cancelled" ? (
+                          <EmailCandidateButton applicationId={app.id} interviewId={iv.id} kind="interview_cancel" label="Cancellation" to={app.email} sentAt={lastSent("interview_cancel", iv.id)} />
+                        ) : lastSent("interview_invite", iv.id) ? (
+                          <div className="space-y-2">
+                            <p className="text-micro text-muted-foreground">Invitation sent {lastSent("interview_invite", iv.id)}. If you changed the interview, send the new details.</p>
+                            <EmailCandidateButton applicationId={app.id} interviewId={iv.id} kind="interview_update" label="Updated details" to={app.email} sentAt={lastSent("interview_update", iv.id)} />
+                          </div>
+                        ) : (
+                          <EmailCandidateButton applicationId={app.id} interviewId={iv.id} kind="interview_invite" label="Invitation" to={app.email} />
+                        )}
+                      </div>
+                    ) : null}
                     <InterviewRowTools
                       applicationId={app.id}
                       interviewId={iv.id}
@@ -143,7 +206,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <>
                 <h3 className="mb-4 text-small font-semibold">{interviews.length ? "Schedule another round" : "Schedule an interview"}</h3>
                 <InterviewForm applicationId={app.id} submitLabel="Schedule interview" />
-                <p className="mt-3 text-micro text-muted-foreground">Scheduling moves the candidate to Interview scheduled and emails them the invitation. Changing or cancelling the interview emails them too. Notes for the interviewer stay private.</p>
+                <p className="mt-3 text-micro text-muted-foreground">Scheduling moves the candidate to Interview scheduled. Nothing is emailed until you press Email invitation on the interview. Notes for the interviewer never go to the candidate.</p>
               </>
             ) : !interviews.length ? (
               <p className="text-small text-muted-foreground">Interviews can be scheduled while a candidate is active.</p>

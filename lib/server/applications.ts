@@ -1,5 +1,4 @@
 import "server-only";
-import { after } from "next/server";
 import type { ApplicationStatus, InterviewMode, InterviewOutcome, NoticePeriod } from "@/content/careers";
 import { interviewModes, RETENTION_MONTHS } from "@/content/careers";
 import { canMove, reasonRequired } from "@/lib/careers/transitions";
@@ -208,33 +207,6 @@ export async function getTimeline(id: string): Promise<TimelineEvent[]> {
     WHERE e.application_id = ${id} ORDER BY e.created_at DESC, e.id DESC`) as unknown as TimelineEvent[];
 }
 
-/* -------------------------------------------------------------- emails */
-
-/** Emails the candidate after the response is sent. Never blocks or fails the admin action. */
-function notifyCandidate(applicationId: string, build: (c: { name: string; email: string; refCode: string; jobTitle: string }) => ReturnType<typeof statusEmail>) {
-  after(async () => {
-    try {
-      const [c] = await db()`
-        SELECT a.full_name AS name, a.email::text AS email, a.ref_code AS "refCode", j.title AS "jobTitle"
-        FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.id = ${applicationId}`;
-      const mail = c ? build(c as never) : null;
-      if (mail) await sendEmail(mail);
-    } catch (err) {
-      console.error("[email] candidate notice failed", err instanceof Error ? err.message : err);
-    }
-  });
-}
-
-const mailInterview = (round: number, i: InterviewInput): InterviewMailInput => ({
-  round,
-  at: i.scheduledAt,
-  durationMin: i.durationMin,
-  mode: interviewModes[i.mode],
-  meetingLink: i.meetingLink,
-  location: i.location,
-  interviewer: i.interviewer,
-});
-
 /* --------------------------------------------------------------- status */
 
 async function loadForUpdate(id: string) {
@@ -270,7 +242,6 @@ export async function changeStatus(
   });
   if (!updated) return { ok: false, message: "This candidate was updated by someone else. Reload the page." };
   await audit(admin, { action: "application.status", entityType: "application", entityId: id, entityLabel: app.ref_code, detail: { from: expected, to } });
-  notifyCandidate(id, (c) => statusEmail(c, to));
   return { ok: true };
 }
 
@@ -314,8 +285,7 @@ export async function scheduleInterview(admin: Admin, id: string, i: InterviewIn
     return n as number;
   });
   await audit(admin, { action: "interview.schedule", entityType: "application", entityId: id, entityLabel: app.ref_code, detail: { round } });
-  notifyCandidate(id, (c) => interviewEmail(c, mailInterview(round, i), "scheduled"));
-  return { ok: true, message: `Round ${round} scheduled. The candidate is emailed the details.` };
+  return { ok: true, message: `Round ${round} scheduled. Use Email invitation to send the candidate the details.` };
 }
 
 export async function updateInterview(admin: Admin, interviewId: string, i: InterviewInput): Promise<ActionResult> {
@@ -338,15 +308,14 @@ export async function updateInterview(admin: Admin, interviewId: string, i: Inte
               ${admin.id})`;
   });
   await audit(admin, { action: "interview.update", entityType: "application", entityId: cur.application_id, entityLabel: cur.ref_code, detail: { round: cur.round_no } });
-  notifyCandidate(cur.application_id, (c) => interviewEmail(c, mailInterview(cur.round_no, i), "updated"));
-  return { ok: true, message: "Interview updated. The candidate is emailed the new details." };
+  return { ok: true, message: "Interview updated. Use Email updated details to tell the candidate." };
 }
 
 export async function setInterviewOutcome(admin: Admin, interviewId: string, outcome: InterviewOutcome): Promise<ActionResult> {
   if (!isUuid(interviewId)) return { ok: false, message: "Interview not found." };
   const sql = db();
   const [cur] = await sql`
-    SELECT iv.application_id, iv.round_no, iv.outcome, iv.scheduled_at, iv.duration_min, iv.mode, iv.meeting_link, iv.location, iv.interviewer, a.ref_code
+    SELECT iv.application_id, iv.round_no, iv.outcome, a.ref_code
     FROM interviews iv JOIN applications a ON a.id = iv.application_id WHERE iv.id = ${interviewId}`;
   if (!cur) return { ok: false, message: "Interview not found." };
   await sql.begin(async (tx) => {
@@ -357,23 +326,87 @@ export async function setInterviewOutcome(admin: Admin, interviewId: string, out
               ${JSON.stringify({ interview_id: interviewId, round: cur.round_no, outcome })}::text::jsonb, ${admin.id})`;
   });
   await audit(admin, { action: "interview.outcome", entityType: "application", entityId: cur.application_id, entityLabel: cur.ref_code, detail: { round: cur.round_no, outcome } });
-  if (outcome === "cancelled" && cur.outcome !== "cancelled")
-    notifyCandidate(cur.application_id, (c) =>
-      interviewEmail(
-        c,
-        {
-          round: cur.round_no,
-          at: new Date(cur.scheduled_at),
-          durationMin: cur.duration_min,
-          mode: interviewModes[cur.mode as InterviewMode],
-          meetingLink: cur.meeting_link,
-          location: cur.location,
-          interviewer: cur.interviewer,
-        },
-        "cancelled",
-      ),
-    );
   return { ok: true };
+}
+
+/* --------------------------------------------------------------- emails */
+
+/** Emails an admin can send from Bodhidesk. "Application received" is the only automatic one. */
+export const STATUS_EMAILS = ["shortlisted", "qualified", "hired", "on_hold", "rejected"] as const;
+export const INTERVIEW_EMAILS = ["interview_invite", "interview_update", "interview_cancel"] as const;
+export type CandidateEmailKind = (typeof STATUS_EMAILS)[number] | (typeof INTERVIEW_EMAILS)[number];
+
+export type SentEmail = { kind: CandidateEmailKind; interviewId: string | null; subject: string; at: Date; by: string | null };
+
+/** Every candidate email sent for this application, newest first. */
+export async function getSentEmails(applicationId: string): Promise<SentEmail[]> {
+  const rows = await db()`
+    SELECT e.detail, e.created_at, ad.name AS by
+    FROM application_events e LEFT JOIN admins ad ON ad.id = e.actor_admin_id
+    WHERE e.application_id = ${applicationId} AND e.type = 'email_sent' ORDER BY e.created_at DESC`;
+  return rows.map((r) => ({
+    kind: r.detail.kind,
+    interviewId: r.detail.interview_id ?? null,
+    subject: r.detail.subject ?? "",
+    at: r.created_at,
+    by: r.by,
+  }));
+}
+
+/**
+ * Builds the email for a kind, checking it fits the candidate's current state
+ * (a "shortlisted" email only while shortlisted, a cancellation only for a cancelled interview).
+ */
+export async function buildCandidateEmail(
+  applicationId: string,
+  kind: CandidateEmailKind,
+  interviewId: string | null,
+): Promise<{ ok: true; mail: NonNullable<ReturnType<typeof statusEmail>>; refCode: string } | { ok: false; message: string }> {
+  if (!isUuid(applicationId)) return { ok: false, message: "This application no longer exists." };
+  const sql = db();
+  const [c] = await sql`
+    SELECT a.full_name AS name, a.email::text AS email, a.ref_code AS "refCode", a.status, j.title AS "jobTitle"
+    FROM applications a JOIN jobs j ON j.id = a.job_id WHERE a.id = ${applicationId}`;
+  if (!c) return { ok: false, message: "This application no longer exists." };
+  const cand = { name: c.name, email: c.email, refCode: c.refCode, jobTitle: c.jobTitle };
+
+  if ((STATUS_EMAILS as readonly string[]).includes(kind)) {
+    if (c.status !== kind) return { ok: false, message: "The candidate's status has changed. Reload the page." };
+    const mail = statusEmail(cand, kind);
+    return mail ? { ok: true, mail, refCode: c.refCode } : { ok: false, message: "No email for this status." };
+  }
+
+  if (!interviewId || !isUuid(interviewId)) return { ok: false, message: "Interview not found." };
+  const [iv] = await sql`
+    SELECT round_no, scheduled_at, duration_min, mode, meeting_link, location, interviewer, outcome
+    FROM interviews WHERE id = ${interviewId} AND application_id = ${applicationId}`;
+  if (!iv) return { ok: false, message: "Interview not found." };
+  if (kind === "interview_cancel" ? iv.outcome !== "cancelled" : iv.outcome !== "pending")
+    return { ok: false, message: "The interview has changed. Reload the page." };
+  const input: InterviewMailInput = {
+    round: iv.round_no,
+    at: new Date(iv.scheduled_at),
+    durationMin: iv.duration_min,
+    mode: interviewModes[iv.mode as InterviewMode],
+    meetingLink: iv.meeting_link,
+    location: iv.location,
+    interviewer: iv.interviewer,
+  };
+  const which = kind === "interview_invite" ? "scheduled" : kind === "interview_update" ? "updated" : "cancelled";
+  return { ok: true, mail: interviewEmail(cand, input, which), refCode: c.refCode };
+}
+
+/** Sends a candidate email now and records it on the history. */
+export async function sendCandidateEmail(admin: Admin, applicationId: string, kind: CandidateEmailKind, interviewId: string | null): Promise<ActionResult> {
+  const built = await buildCandidateEmail(applicationId, kind, interviewId);
+  if (!built.ok) return built;
+  const sent = await sendEmail(built.mail);
+  if (!sent) return { ok: false, message: "The email could not be sent. Check that email is set up (RESEND_API_KEY) and try again." };
+  await db()`
+    INSERT INTO application_events (application_id, type, detail, actor_admin_id)
+    VALUES (${applicationId}, 'email_sent', ${JSON.stringify({ kind, interview_id: interviewId, subject: built.mail.subject })}::text::jsonb, ${admin.id})`;
+  await audit(admin, { action: "application.email", entityType: "application", entityId: applicationId, entityLabel: built.refCode, detail: { kind } });
+  return { ok: true, message: `Email sent to ${built.mail.to[0]}.` };
 }
 
 /* ---------------------------------------------------------------- notes */
