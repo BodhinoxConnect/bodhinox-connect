@@ -71,6 +71,16 @@ Then sign in at `/bodhidesk/login`. Owners add more admins in **Admins**; each g
 
 On Vercel these are set for **Production** only. Preview deployments show the "not configured" state, so test data never reaches the live database.
 
+### Email (Resend)
+
+The site sends email from `noreply@bodhinoxconnect.in` through [Resend](https://resend.com) (free plan: 3,000 a month, 100 a day). Replies go to `contact@bodhinoxconnect.in`, which stays on GoDaddy mail.
+
+- Candidates get a confirmation with their reference number; the hiring team gets an alert with a link into Bodhidesk (no contact details in the email).
+- Admin invite and reset links are emailed; the panel still shows the link as a fallback.
+- The contact form emails `contact@` with Reply-To set to the visitor.
+
+Setup: in Resend, the domain `bodhinoxconnect.in` (Tokyo) has sending on and receiving off, so GoDaddy keeps the MX records. Resend's DKIM (`resend._domainkey`) and the `send` and `rsend` CNAMEs live in GoDaddy DNS. Put `RESEND_API_KEY` in `.env.local`, then run `node scripts/vercel-env-push.mjs RESEND_API_KEY`. Optional: `HIRING_NOTIFY_TO` (comma separated) and `EMAIL_FROM`.
+
 ### Day to day
 
 ```bash

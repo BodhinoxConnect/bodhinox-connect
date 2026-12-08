@@ -1,3 +1,4 @@
+import { isEmailConfigured } from "@/lib/server/email";
 import Link from "next/link";
 import { ContactForm } from "@/components/company/ContactForm";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -102,7 +103,7 @@ export default function Page() {
           </h2>
           <p className="mt-2 text-body text-muted-foreground">Tell us a little about your business and we will reply by email.</p>
           <div className="mt-6">
-            <ContactForm endpoint={site.contactEndpoint} email={site.email} />
+            <ContactForm endpoint={site.contactEndpoint || (isEmailConfigured() ? "/api/contact" : "")} email={site.email} />
           </div>
         </section>
       </div>

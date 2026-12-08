@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { applicationReceivedEmail, newApplicationAlertEmail, sendEmail } from "@/lib/server/email";
 import { randomUUID } from "node:crypto";
 import { RESUME_MAX_BYTES, RESUME_MIN_BYTES } from "@/content/careers";
 import { PAGE_DATES } from "@/content/seo";
@@ -112,6 +114,20 @@ export async function POST(request: Request) {
           await recordHit("apply_email", data.email, tx);
         },
       );
+      // Emails go out after the response, so a slow or failed send never affects the applicant.
+      after(async () => {
+        await sendEmail(applicationReceivedEmail({ name: data.full_name, email: data.email, refCode, jobTitle: job.title, jobCode: job.job_code }));
+        await sendEmail(
+          newApplicationAlertEmail({
+            applicationId: id,
+            refCode,
+            jobTitle: job.title,
+            jobCode: job.job_code,
+            experienceYears: data.experience_years,
+            location: data.current_location,
+          }),
+        );
+      });
       return json(201, { ok: true, refCode });
     } catch (err) {
       await deleteObject(objectKey).catch(() => {});

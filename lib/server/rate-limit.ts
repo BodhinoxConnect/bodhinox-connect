@@ -1,7 +1,7 @@
 import "server-only";
 import { asSql, db, type Q } from "./db";
 
-export type Scope = "login_fail_email" | "login_fail_ip" | "setpw_ip" | "apply_ip" | "apply_email";
+export type Scope = "login_fail_email" | "login_fail_ip" | "setpw_ip" | "apply_ip" | "apply_email" | "contact_ip";
 
 /** Window lengths and limits (section 18.4 of docs/careers-plan.md). */
 export const LIMITS: Record<Scope, { max: number; windowSec: number }[]> = {
@@ -13,6 +13,10 @@ export const LIMITS: Record<Scope, { max: number; windowSec: number }[]> = {
     { max: 20, windowSec: 24 * 60 * 60 },
   ],
   apply_email: [{ max: 10, windowSec: 24 * 60 * 60 }],
+  contact_ip: [
+    { max: 5, windowSec: 60 * 60 },
+    { max: 20, windowSec: 24 * 60 * 60 },
+  ],
 };
 
 /** True when the key has already used up any of its windows. */

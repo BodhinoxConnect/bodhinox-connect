@@ -5,6 +5,7 @@ import { audit } from "./audit";
 import { randomToken, sha256 } from "./crypto";
 import { db, isUniqueViolation } from "./db";
 import { isUuid } from "./jobs";
+import { adminLinkEmail, sendEmail } from "./email";
 import { hashPassword } from "./password.mjs";
 
 export type AdminRow = {
@@ -51,7 +52,9 @@ export async function createAdmin(owner: Admin, input: { name: string; email: st
   }
   const raw = await issueToken(id, "invite", owner.id);
   await audit(owner, { action: "admin.create", entityType: "admin", entityId: id, detail: { role: input.role } });
-  return { ok: true, link: `${origin}/bodhidesk/set-password?token=${raw}` };
+  const link = `${origin}/bodhidesk/set-password?token=${raw}`;
+  const sent = await sendEmail(adminLinkEmail({ name: input.name, email: input.email, link, purpose: "invite", byName: owner.name }));
+  return { ok: true, link, message: sent ? `Invite emailed to ${input.email}.` : undefined };
 }
 
 async function guardTarget(owner: Admin, id: string) {
@@ -71,7 +74,10 @@ export async function createResetLink(owner: Admin, id: string, origin: string):
   if ("error" in g) return { ok: false, message: g.error as string };
   const raw = await issueToken(id, "reset", owner.id);
   await audit(owner, { action: "admin.reset_link", entityType: "admin", entityId: id });
-  return { ok: true, link: `${origin}/bodhidesk/set-password?token=${raw}` };
+  const link = `${origin}/bodhidesk/set-password?token=${raw}`;
+  const [t] = await db()`SELECT name, email::text AS email FROM admins WHERE id = ${id}`;
+  const sent = t ? await sendEmail(adminLinkEmail({ name: t.name, email: t.email, link, purpose: "reset", byName: owner.name })) : false;
+  return { ok: true, link, message: sent ? `Reset link emailed to ${t.email}.` : undefined };
 }
 
 export async function setAdminActive(owner: Admin, id: string, active: boolean): Promise<ActionResult> {

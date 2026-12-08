@@ -9,11 +9,14 @@ import { buttonClasses } from "@/components/ui/Button";
 import { describe, Field, Select, TextInput } from "@/components/ui/form";
 
 /** Shows a one-time link with a copy button. The link is never stored in plain text. */
-function OneTimeLink({ link, onClose }: { link: string; onClose: () => void }) {
+function OneTimeLink({ link, sentNote, onClose }: { link: string; sentNote?: string | null; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <div role="status" className="mt-4 rounded-control border border-primary bg-primary-soft p-4 text-small">
-      <p className="font-semibold">Send this link to them yourself (it is shown once, works once, and expires in 48 hours):</p>
+      <p className="font-semibold">
+        {sentNote ? `${sentNote} If it does not arrive, send them this link yourself` : "Send this link to them yourself"} (it is shown once,
+        works once, and expires in 48 hours):
+      </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <input readOnly value={link} aria-label="One-time link" className="min-w-0 flex-1 rounded-control border border-input bg-card px-3 py-2 font-mono text-micro" onFocus={(e) => e.target.select()} />
         <button
@@ -40,6 +43,7 @@ export function InviteAdminForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [link, setLink] = useState<string | null>(null);
+  const [sentNote, setSentNote] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const a = (k: string) => ({ id: `inv-${k}`, ...describe(`inv-${k}`, { error: errors[k] }) });
 
@@ -61,6 +65,7 @@ export function InviteAdminForm() {
             setErrors({});
             setV({ name: "", email: "", role: "hr" });
             setLink(r.link ?? null);
+            setSentNote(r.message ?? null);
             router.refresh();
           });
         }}
@@ -86,21 +91,25 @@ export function InviteAdminForm() {
           {message}
         </p>
       ) : null}
-      {link ? <OneTimeLink link={link} onClose={() => setLink(null)} /> : null}
+      {link ? <OneTimeLink link={link} sentNote={sentNote} onClose={() => setLink(null)} /> : null}
     </>
   );
 }
 
 export function AdminRowTools({ id, name, active, role }: { id: string; name: string; active: boolean; role: "owner" | "hr" }) {
   const [link, setLink] = useState<string | null>(null);
+  const [sentNote, setSentNote] = useState<string | null>(null);
   return (
     <div>
       <div className="flex flex-wrap justify-end gap-2">
         <ActionButton
           run={async () => {
             const r = await createResetLink(id);
-            if (r.ok && r.link) setLink(r.link);
-            return r;
+            if (r.ok && r.link) {
+              setLink(r.link);
+              setSentNote(r.message ?? null);
+            }
+            return { ok: r.ok, message: r.ok ? undefined : r.message };
           }}
         >
           Reset link
@@ -120,7 +129,7 @@ export function AdminRowTools({ id, name, active, role }: { id: string; name: st
           Remove
         </ActionButton>
       </div>
-      {link ? <OneTimeLink link={link} onClose={() => setLink(null)} /> : null}
+      {link ? <OneTimeLink link={link} sentNote={sentNote} onClose={() => setLink(null)} /> : null}
     </div>
   );
 }
