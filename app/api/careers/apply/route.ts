@@ -116,7 +116,7 @@ export async function POST(request: Request) {
       );
       // Emails go out after the response, so a slow or failed send never affects the applicant.
       after(async () => {
-        await sendEmail(applicationReceivedEmail({ name: data.full_name, email: data.email, refCode, jobTitle: job.title, jobCode: job.job_code }));
+        await sendEmail(applicationReceivedEmail({ applicationId: id, name: data.full_name, email: data.email, refCode, jobTitle: job.title, jobCode: job.job_code }));
         await sendEmail(
           newApplicationAlertEmail({
             applicationId: id,

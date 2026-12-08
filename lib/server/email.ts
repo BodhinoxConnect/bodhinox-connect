@@ -185,7 +185,7 @@ const signoffText = `Warm regards,\nThe ${site.name} hiring team`;
 type Candidate = { name: string; email: string; refCode: string; jobTitle: string };
 
 /** To the candidate, right after they apply. */
-export function applicationReceivedEmail(a: { name: string; email: string; refCode: string; jobTitle: string; jobCode: string }): Mail {
+export function applicationReceivedEmail(a: { applicationId: string; name: string; email: string; refCode: string; jobTitle: string; jobCode: string }): Mail {
   const subject = `Application received: ${a.jobTitle}`;
   const next = [
     "Our hiring team reviews your application and resume.",
@@ -195,7 +195,7 @@ export function applicationReceivedEmail(a: { name: string; email: string; refCo
   return {
     to: [a.email],
     subject,
-    idempotencyKey: `applied-${a.refCode}`,
+    idempotencyKey: `applied-${a.applicationId}`, // ids are never reused; reference numbers can be
     html: render({
       preheader: `Thanks for applying for ${a.jobTitle}. Your reference is ${a.refCode}.`,
       badge: "Application received",
@@ -464,7 +464,7 @@ export function newApplicationAlertEmail(a: { applicationId: string; refCode: st
   return {
     to: HIRING_TO,
     subject,
-    idempotencyKey: `alert-${a.refCode}`,
+    idempotencyKey: `alert-${a.applicationId}`,
     html: render({
       preheader: `${a.refCode} · ${a.experienceYears} yrs · ${a.location}`,
       badge: "New application",
