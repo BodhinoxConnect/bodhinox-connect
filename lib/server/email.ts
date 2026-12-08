@@ -101,13 +101,13 @@ function details(pairs: [string, string][], title?: string): Block {
     .map(([k, v], i) => {
       const val = /^https?:\/\//.test(v) ? `<a href="${esc(v)}" style="color:${C.blue};text-decoration:none;word-break:break-all">${esc(v)}</a>` : esc(v);
       const border = i === pairs.length - 1 ? "" : `border-bottom:1px solid ${C.line};`;
-      return `<tr>
-<td valign="top" style="${border}padding:11px 12px 11px 0;width:118px;font-size:13px;color:${C.muted};white-space:nowrap">${esc(k)}</td>
-<td valign="top" style="${border}padding:11px 0;font-size:15px;color:${C.ink};font-weight:500">${val}</td></tr>`;
+      return `<tr><td style="${border}padding:12px 0">
+<div style="font-size:12px;line-height:1.4;color:${C.muted};margin:0 0 3px">${esc(k)}</div>
+<div style="font-size:15px;line-height:1.45;color:${C.ink};font-weight:600">${val}</div></td></tr>`;
     })
     .join("");
   return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 24px;background:${C.panel};border:1px solid ${C.line};border-radius:12px">
-<tr><td style="padding:6px 20px">${title ? `<div style="padding:14px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:${C.muted};font-weight:600">${esc(title)}</div>` : ""}
+<tr><td class="em-pad-s" style="padding:6px 20px">${title ? `<div style="padding:14px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:${C.muted};font-weight:600">${esc(title)}</div>` : ""}
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rowsHtml}</table></td></tr></table>`;
 }
 
@@ -148,18 +148,19 @@ function render(d: Doc): string {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
-<title>${esc(d.headline)}</title></head>
+<title>${esc(d.headline)}</title>
+<style>@media only screen and (max-width:480px){.em-outer{padding:16px 6px!important}.em-card{padding:24px 20px 10px!important}.em-pad-s{padding:4px 16px!important}.em-h1{font-size:22px!important}}</style></head>
 <body style="margin:0;padding:0;background:${C.page};-webkit-text-size-adjust:100%">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(d.preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.page};font-family:${FONT}">
-<tr><td align="center" style="padding:32px 14px">
+<tr><td align="center" class="em-outer" style="padding:32px 14px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px">
   <tr><td style="padding:0 6px 18px"><a href="${esc(site.url)}" style="text-decoration:none"><img src="${esc(LOGO)}" width="139" height="44" alt="${esc(site.name)}" style="display:block;border:0;height:44px;width:139px"></a></td></tr>
   <tr><td style="background:${C.card};border-radius:18px;border:1px solid ${C.line};overflow:hidden">
     <div style="height:5px;background:${t.bar};line-height:5px;font-size:5px;border-radius:18px 18px 0 0">&nbsp;</div>
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td style="padding:30px 32px 14px">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td class="em-card" style="padding:30px 32px 14px">
       <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:${t.bg};color:${t.fg};font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">${esc(d.badge)}</span>
-      <h1 style="margin:16px 0 18px;font-size:26px;line-height:1.25;color:${C.ink};font-weight:700;letter-spacing:-.01em">${esc(d.headline)}</h1>
+      <h1 class="em-h1" style="margin:16px 0 18px;font-size:26px;line-height:1.25;color:${C.ink};font-weight:700;letter-spacing:-.01em">${esc(d.headline)}</h1>
       ${d.blocks.join("\n")}
     </td></tr></table>
   </td></tr>
