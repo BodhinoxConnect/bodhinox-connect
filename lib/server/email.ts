@@ -47,159 +47,294 @@ export async function sendEmail(m: Mail): Promise<boolean> {
   }
 }
 
-/* --------------------------------------------------------------- layout */
+/* ================================================================ design */
 
-/** A plain, readable email: works in Gmail, Outlook and dark mode. */
-function layout(title: string, body: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(title)}</title></head>
-<body style="margin:0;padding:24px 12px;background:#f5f5f7;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center">
-<table role="presentation" width="100%" style="max-width:560px;background:#ffffff;border-radius:16px;border:1px solid #e5e5ea" cellspacing="0" cellpadding="0">
-<tr><td style="padding:28px 28px 8px;font-size:15px;font-weight:600">${escapeHtml(site.name)}</td></tr>
-<tr><td style="padding:8px 28px 28px;font-size:15px;line-height:1.55">${body}</td></tr>
-</table>
-<p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#6e6e73">${escapeHtml(site.name)} · ${escapeHtml(site.url.replace(/^https?:\/\//, ""))}<br>This email was sent automatically. Reply to it to reach our team at ${escapeHtml(site.email)}.</p>
-</td></tr></table></body></html>`;
+const C = {
+  page: "#f2f2f5",
+  card: "#ffffff",
+  ink: "#1d1d1f",
+  body: "#3a3a3c",
+  muted: "#6e6e73",
+  line: "#e5e5ea",
+  panel: "#f7f7f9",
+  brand: "#f07c1b", // Bodhinox orange, from the logo
+  blue: "#0071e3",
+};
+
+type Tone = "brand" | "blue" | "green" | "amber" | "grey";
+const TONES: Record<Tone, { bg: string; fg: string; bar: string }> = {
+  brand: { bg: "#fff1e5", fg: "#b45309", bar: C.brand },
+  blue: { bg: "#e8f2fd", fg: "#0058b0", bar: C.blue },
+  green: { bg: "#e6f6ec", fg: "#1a7f37", bar: "#1f9d55" },
+  amber: { bg: "#fff6dd", fg: "#946200", bar: "#e0a100" },
+  grey: { bg: "#efeff2", fg: "#48484a", bar: "#8e8e93" },
+};
+
+const FONT = `-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`;
+const LOGO = `${site.url}/brand/bodhinox-connect-light.png`;
+const host = site.url.replace(/^https?:\/\//, "");
+
+type Block = string;
+type Doc = {
+  /** Shown as the inbox preview line. */
+  preheader: string;
+  /** Small coloured label above the headline, e.g. "Interview invitation". */
+  badge: string;
+  tone: Tone;
+  headline: string;
+  blocks: Block[];
+  /** Footer line under the card. Defaults to the candidate-facing one. */
+  footer?: string;
+};
+
+const esc = escapeHtml;
+
+/** Plain paragraph. Text is escaped here. */
+const para = (t: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${C.body}">${esc(t)}</p>`;
+/** Paragraph whose caller already escaped it (for <strong> etc.). */
+const paraHtml = (h: string) => `<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${C.body}">${h}</p>`;
+const small = (t: string) => `<p style="margin:0 0 12px;font-size:13px;line-height:1.55;color:${C.muted}">${esc(t)}</p>`;
+
+/** Grey details card. A value starting with http becomes a link. */
+function details(pairs: [string, string][], title?: string): Block {
+  const rowsHtml = pairs
+    .map(([k, v], i) => {
+      const val = /^https?:\/\//.test(v) ? `<a href="${esc(v)}" style="color:${C.blue};text-decoration:none;word-break:break-all">${esc(v)}</a>` : esc(v);
+      const border = i === pairs.length - 1 ? "" : `border-bottom:1px solid ${C.line};`;
+      return `<tr>
+<td valign="top" style="${border}padding:11px 12px 11px 0;width:118px;font-size:13px;color:${C.muted};white-space:nowrap">${esc(k)}</td>
+<td valign="top" style="${border}padding:11px 0;font-size:15px;color:${C.ink};font-weight:500">${val}</td></tr>`;
+    })
+    .join("");
+  return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:4px 0 24px;background:${C.panel};border:1px solid ${C.line};border-radius:12px">
+<tr><td style="padding:6px 20px">${title ? `<div style="padding:14px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:${C.muted};font-weight:600">${esc(title)}</div>` : ""}
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0">${rowsHtml}</table></td></tr></table>`;
 }
 
-const p = (s: string) => `<p style="margin:0 0 14px">${s}</p>`;
-const button = (href: string, label: string) =>
-  `<p style="margin:20px 0"><a href="${escapeHtml(href)}" style="display:inline-block;background:#0071e3;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:999px;font-weight:600">${escapeHtml(label)}</a></p>`;
-const rows = (pairs: [string, string][]) =>
-  `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:4px 0 16px;font-size:14px">${pairs
-    .map(([k, v]) => `<tr><td style="padding:3px 16px 3px 0;color:#6e6e73;vertical-align:top">${escapeHtml(k)}</td><td style="padding:3px 0">${escapeHtml(v)}</td></tr>`)
-    .join("")}</table>`;
+/** One or two buttons side by side. The first is filled. */
+function buttons(list: { href: string; label: string }[]): Block {
+  const cells = list
+    .map((b, i) => {
+      const filled = i === 0;
+      const style = filled
+        ? `background:${C.ink};color:#ffffff;border:1px solid ${C.ink}`
+        : `background:#ffffff;color:${C.ink};border:1px solid #c7c7cc`;
+      return `<td style="padding:0 10px 10px 0"><a href="${esc(b.href)}" style="${style};display:inline-block;padding:12px 22px;border-radius:999px;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap">${esc(b.label)}</a></td>`;
+    })
+    .join("");
+  return `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:4px 0 18px"><tr>${cells}</tr></table>`;
+}
 
-/* ------------------------------------------------------------ templates */
+/** Numbered "what happens next" list. */
+function steps(title: string, items: string[]): Block {
+  const li = items
+    .map(
+      (t, i) => `<tr>
+<td valign="top" style="padding:0 12px 12px 0"><div style="width:24px;height:24px;border-radius:12px;background:${C.panel};border:1px solid ${C.line};text-align:center;line-height:24px;font-size:12px;font-weight:600;color:${C.ink}">${i + 1}</div></td>
+<td valign="top" style="padding:2px 0 12px;font-size:15px;line-height:1.5;color:${C.body}">${esc(t)}</td></tr>`,
+    )
+    .join("");
+  return `<div style="margin:8px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:${C.muted};font-weight:600">${esc(title)}</div>
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 14px">${li}</table>`;
+}
+
+const divider = `<div style="height:1px;background:${C.line};margin:8px 0 22px;line-height:1px;font-size:1px">&nbsp;</div>`;
+
+function render(d: Doc): string {
+  const t = TONES[d.tone];
+  const footer =
+    d.footer ??
+    `You are receiving this because you applied for a role at ${site.name}. Questions? Just reply to this email, it reaches our hiring team at ${site.email}.`;
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
+<title>${esc(d.headline)}</title></head>
+<body style="margin:0;padding:0;background:${C.page};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${esc(d.preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${C.page};font-family:${FONT}">
+<tr><td align="center" style="padding:32px 14px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px">
+  <tr><td style="padding:0 6px 18px"><a href="${esc(site.url)}" style="text-decoration:none"><img src="${esc(LOGO)}" width="139" height="44" alt="${esc(site.name)}" style="display:block;border:0;height:44px;width:139px"></a></td></tr>
+  <tr><td style="background:${C.card};border-radius:18px;border:1px solid ${C.line};overflow:hidden">
+    <div style="height:5px;background:${t.bar};line-height:5px;font-size:5px;border-radius:18px 18px 0 0">&nbsp;</div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td style="padding:30px 32px 14px">
+      <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:${t.bg};color:${t.fg};font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">${esc(d.badge)}</span>
+      <h1 style="margin:16px 0 18px;font-size:26px;line-height:1.25;color:${C.ink};font-weight:700;letter-spacing:-.01em">${esc(d.headline)}</h1>
+      ${d.blocks.join("\n")}
+    </td></tr></table>
+  </td></tr>
+  <tr><td style="padding:22px 10px 0;font-size:12px;line-height:1.6;color:${C.muted};text-align:center">
+    ${esc(footer)}<br>
+    <a href="${esc(site.url)}" style="color:${C.muted};text-decoration:underline">${esc(host)}</a> &nbsp;·&nbsp; <a href="${esc(site.url)}/careers" style="color:${C.muted};text-decoration:underline">Careers</a>
+    <br><span style="color:#a1a1a6">© ${new Date().getFullYear()} ${esc(site.name)}</span>
+  </td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+/** Plain-text twin of a mail, for clients that block HTML. */
+function plain(lines: (string | false | null | undefined)[]): string {
+  return lines.filter((l) => l !== false && l !== null && l !== undefined).join("\n");
+}
+
+const firstName = (n: string) => n.trim().split(/\s+/)[0];
+const signoff = `<p style="margin:6px 0 4px;font-size:16px;line-height:1.6;color:${C.body}">Warm regards,<br><strong style="color:${C.ink}">The ${esc(site.name)} hiring team</strong></p>`;
+const signoffText = `Warm regards,\nThe ${site.name} hiring team`;
+
+/* ============================================================ candidates */
+
+type Candidate = { name: string; email: string; refCode: string; jobTitle: string };
 
 /** To the candidate, right after they apply. */
 export function applicationReceivedEmail(a: { name: string; email: string; refCode: string; jobTitle: string; jobCode: string }): Mail {
-  const first = a.name.trim().split(/\s+/)[0];
-  const subject = `We received your application for ${a.jobTitle}`;
+  const subject = `Application received: ${a.jobTitle}`;
+  const next = [
+    "Our hiring team reviews your application and resume.",
+    "If your profile is a good match, we email you to set up an interview.",
+    "Either way, we will let you know the outcome by email.",
+  ];
   return {
     to: [a.email],
     subject,
     idempotencyKey: `applied-${a.refCode}`,
-    html: layout(
-      subject,
-      p(`Hi ${escapeHtml(first)},`) +
-        p(`Thank you for applying for <strong>${escapeHtml(a.jobTitle)}</strong> at ${escapeHtml(site.name)}. Your application and resume have reached our team.`) +
-        rows([
+    html: render({
+      preheader: `Thanks for applying for ${a.jobTitle}. Your reference is ${a.refCode}.`,
+      badge: "Application received",
+      tone: "brand",
+      headline: `Thanks for applying, ${firstName(a.name)}`,
+      blocks: [
+        paraHtml(`We have received your application for <strong style="color:${C.ink}">${esc(a.jobTitle)}</strong> at ${esc(site.name)}. Your resume is safely with our hiring team.`),
+        details([
+          ["Role", a.jobTitle],
+          ["Job ID", a.jobCode],
           ["Reference", a.refCode],
-          ["Role", `${a.jobTitle} (${a.jobCode})`],
-        ]) +
-        p("Someone from the team reads every application. If your profile matches the role, we will contact you about next steps.") +
-        p(`If you have a question, reply to this email and mention your reference ${escapeHtml(a.refCode)}.`) +
-        p(`Thanks,<br>The ${escapeHtml(site.name)} team`),
-    ),
-    text: [
-      `Hi ${first},`,
+        ]),
+        steps("What happens next", next),
+        divider,
+        small(`Keep your reference ${a.refCode} handy. It helps us find your application quickly if you write to us.`),
+        signoff,
+      ],
+    }),
+    text: plain([
+      `Hi ${firstName(a.name)},`,
       "",
-      `Thank you for applying for ${a.jobTitle} at ${site.name}. Your application and resume have reached our team.`,
+      `Thanks for applying for ${a.jobTitle} at ${site.name}. Your resume is safely with our hiring team.`,
       "",
+      `Role: ${a.jobTitle}`,
+      `Job ID: ${a.jobCode}`,
       `Reference: ${a.refCode}`,
-      `Role: ${a.jobTitle} (${a.jobCode})`,
       "",
-      "Someone from the team reads every application. If your profile matches the role, we will contact you about next steps.",
-      `If you have a question, reply to this email and mention your reference ${a.refCode}.`,
+      "What happens next:",
+      ...next.map((s, i) => `${i + 1}. ${s}`),
       "",
-      `Thanks,`,
-      `The ${site.name} team`,
-    ].join("\n"),
-  };
-}
-
-/** To the hiring team. Holds no contact details: they are in the panel, behind sign-in. */
-export function newApplicationAlertEmail(a: { applicationId: string; refCode: string; jobTitle: string; jobCode: string; experienceYears: number; location: string }): Mail {
-  const url = `${site.url}/bodhidesk/applications/${a.applicationId}`;
-  const subject = `New application: ${a.jobTitle} (${a.refCode})`;
-  return {
-    to: HIRING_TO,
-    subject,
-    idempotencyKey: `alert-${a.refCode}`,
-    html: layout(
-      subject,
-      p(`A new application arrived for <strong>${escapeHtml(a.jobTitle)}</strong>.`) +
-        rows([
-          ["Reference", a.refCode],
-          ["Job", a.jobCode],
-          ["Experience", `${a.experienceYears} years`],
-          ["Lives in", a.location],
-        ]) +
-        button(url, "Open in Bodhidesk") +
-        p(`<span style="color:#6e6e73;font-size:13px">Candidate details and the resume are only in the hiring panel.</span>`),
-    ),
-    text: `A new application arrived for ${a.jobTitle}.\n\nReference: ${a.refCode}\nJob: ${a.jobCode}\nExperience: ${a.experienceYears} years\nLives in: ${a.location}\n\nOpen in Bodhidesk: ${url}`,
-  };
-}
-
-/* ------------------------------------------------- candidate follow-ups */
-
-type Candidate = { name: string; email: string; refCode: string; jobTitle: string };
-
-const firstName = (n: string) => n.trim().split(/\s+/)[0];
-const signoff = `Thanks,<br>The ${escapeHtml(site.name)} hiring team`;
-const signoffText = `Thanks,\nThe ${site.name} hiring team`;
-
-/** Builds a candidate email from paragraphs (plain text, escaped here) and optional detail rows. */
-function candidateMail(c: Candidate, subject: string, paras: string[], details?: [string, string][], after?: string[]): Mail {
-  const all = [...(details ?? []), ["Reference", c.refCode] as [string, string]];
-  return {
-    to: [c.email],
-    subject,
-    html: layout(
-      subject,
-      p(`Hi ${escapeHtml(firstName(c.name))},`) +
-        paras.map((t) => p(escapeHtml(t))).join("") +
-        rows(all) +
-        (after ?? []).map((t) => p(escapeHtml(t))).join("") +
-        p(signoff),
-    ),
-    text: [
-      `Hi ${firstName(c.name)},`,
-      "",
-      ...paras.flatMap((t) => [t, ""]),
-      ...all.map(([k, v]) => `${k}: ${v}`),
-      "",
-      ...(after ?? []).flatMap((t) => [t, ""]),
       signoffText,
-    ].join("\n"),
+    ]),
   };
 }
 
-/** Candidate emails for status changes. Returns null for statuses that send nothing. */
-export function statusEmail(c: Candidate, to: string): Mail | null {
+type StatusCopy = { subject: string; badge: string; tone: Tone; headline: string; preheader: string; paras: string[]; next?: string[]; careersButton?: boolean };
+
+function statusCopy(c: Candidate, to: string): StatusCopy | null {
   const role = c.jobTitle;
+  const name = firstName(c.name);
   switch (to) {
     case "shortlisted":
-      return candidateMail(c, `You've been shortlisted for ${role}`, [
-        `Good news: your application for ${role} at ${site.name} has been shortlisted.`,
-        "Our team will contact you soon about the next step, usually an interview.",
-      ]);
+      return {
+        subject: `You're shortlisted for ${role}`,
+        badge: "Shortlisted",
+        tone: "blue",
+        headline: `Good news, ${name}. You're shortlisted.`,
+        preheader: `Your application for ${role} has moved to the next stage.`,
+        paras: [`Your application for ${role} at ${site.name} stood out, and we would like to take it forward.`],
+        next: ["We pick an interview slot with our team.", "You get an email invitation with the date, time and joining details."],
+      };
     case "qualified":
-      return candidateMail(c, `Update on your application for ${role}`, [
-        `Congratulations, you have cleared the interview process for ${role} at ${site.name}.`,
-        "Our team will be in touch shortly with the next steps.",
-      ]);
+      return {
+        subject: `You've cleared the interviews for ${role}`,
+        badge: "Interviews cleared",
+        tone: "green",
+        headline: `Congratulations, ${name}!`,
+        preheader: `You have cleared the interview process for ${role}.`,
+        paras: [
+          `You have successfully cleared the interview process for ${role} at ${site.name}. Our team was impressed with you.`,
+        ],
+        next: ["We finalise the details on our side.", "Our team contacts you shortly with the next steps."],
+      };
     case "hired":
-      return candidateMail(c, `Welcome to ${site.name}`, [
-        `We are delighted to confirm that you have been selected for ${role} at ${site.name}.`,
-        "Our team will contact you with your offer details and joining information.",
-      ]);
+      return {
+        subject: `Welcome to ${site.name}, ${name}!`,
+        badge: "Offer",
+        tone: "green",
+        headline: `Welcome aboard, ${name}!`,
+        preheader: `You have been selected for ${role} at ${site.name}.`,
+        paras: [`We are delighted to let you know that you have been selected for ${role} at ${site.name}. We cannot wait to work with you.`],
+        next: ["You receive your offer details from our team.", "We share joining information and your first-day plan."],
+      };
     case "on_hold":
-      return candidateMail(c, `Update on your application for ${role}`, [
-        `Your application for ${role} at ${site.name} is currently on hold.`,
-        "This is not a rejection. We will get back to you as soon as we can move forward.",
-      ]);
+      return {
+        subject: `Your application for ${role} is on hold`,
+        badge: "On hold",
+        tone: "amber",
+        headline: "Your application is on hold",
+        preheader: `A short update on your application for ${role}.`,
+        paras: [
+          `We wanted to keep you informed: your application for ${role} at ${site.name} is on hold for now.`,
+          "This is not a rejection. Your application stays active and we will write to you as soon as we can move forward.",
+        ],
+      };
     case "rejected":
-      return candidateMail(c, `Update on your application for ${role}`, [
-        `Thank you for your interest in ${role} at ${site.name} and for the time you spent on your application.`,
-        "After careful review, we have decided not to move forward with your application for this role.",
-        "We will keep your details on file and encourage you to apply for future openings that match your profile.",
-      ]);
+      return {
+        subject: `Your application for ${role} at ${site.name}`,
+        badge: "Application update",
+        tone: "grey",
+        headline: `Thank you, ${name}`,
+        preheader: `An update on your application for ${role}.`,
+        paras: [
+          `Thank you for your interest in ${role} at ${site.name}, and for the time you put into your application.`,
+          "We received many strong applications, and after careful review we have decided not to move forward with yours for this role.",
+          "This was not an easy decision. We would be glad to see your application for future openings that match your skills.",
+        ],
+        careersButton: true,
+      };
     default:
       return null;
   }
+}
+
+/** Candidate email for a status change. Returns null for statuses that send nothing. */
+export function statusEmail(c: Candidate, to: string): Mail | null {
+  const s = statusCopy(c, to);
+  if (!s) return null;
+  const facts: [string, string][] = [
+    ["Role", c.jobTitle],
+    ["Reference", c.refCode],
+  ];
+  return {
+    to: [c.email],
+    subject: s.subject,
+    html: render({
+      preheader: s.preheader,
+      badge: s.badge,
+      tone: s.tone,
+      headline: s.headline,
+      blocks: [
+        ...s.paras.map(para),
+        details(facts),
+        ...(s.next ? [steps("What happens next", s.next)] : []),
+        ...(s.careersButton ? [buttons([{ href: `${site.url}/careers`, label: "See open roles" }])] : []),
+        signoff,
+      ],
+    }),
+    text: plain([
+      `Hi ${firstName(c.name)},`,
+      "",
+      ...s.paras.flatMap((t) => [t, ""]),
+      ...facts.map(([k, v]) => `${k}: ${v}`),
+      "",
+      ...(s.next ? ["What happens next:", ...s.next.map((t, i) => `${i + 1}. ${t}`), ""] : []),
+      s.careersButton && `Open roles: ${site.url}/careers\n`,
+      signoffText,
+    ]),
+  };
 }
 
 export type InterviewMailInput = {
@@ -212,68 +347,187 @@ export type InterviewMailInput = {
   interviewer: string;
 };
 
-const IST = new Intl.DateTimeFormat("en-IN", {
-  timeZone: "Asia/Kolkata",
-  weekday: "short",
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  hour12: true,
-});
+const IST_DATE = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const IST_TIME = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true });
+const when = (d: Date) => `${IST_DATE.format(d)}, ${IST_TIME.format(d).toUpperCase()} IST`;
 
-function interviewRows(i: InterviewMailInput): [string, string][] {
-  const r: [string, string][] = [
-    ["When", `${IST.format(i.at)} IST`],
-    ["Duration", `${i.durationMin} minutes`],
-    ["Format", i.mode],
-  ];
-  if (i.meetingLink) r.push(["Meeting link", i.meetingLink]);
-  if (i.location) r.push(["Location", i.location]);
-  r.push(["With", i.interviewer]);
-  return r;
+/** "Add to Google Calendar" link. Times in UTC (YYYYMMDDTHHMMSSZ). */
+function calendarLink(c: Candidate, i: InterviewMailInput): string {
+  const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const end = new Date(i.at.getTime() + i.durationMin * 60_000);
+  const where = i.meetingLink || i.location || "";
+  const q = new URLSearchParams({
+    action: "TEMPLATE",
+    text: `Interview: ${c.jobTitle} (${site.name})`,
+    dates: `${fmt(i.at)}/${fmt(end)}`,
+    details: `Round ${i.round} interview with ${i.interviewer}. Reference ${c.refCode}.${i.meetingLink ? `\nJoin: ${i.meetingLink}` : ""}`,
+    location: where,
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }
 
 /** Interview invite, change or cancellation. */
 export function interviewEmail(c: Candidate, i: InterviewMailInput, kind: "scheduled" | "updated" | "cancelled"): Mail {
-  const what = `Round ${i.round} interview for ${c.jobTitle}`;
-  if (kind === "cancelled")
-    return candidateMail(c, `${what} cancelled`, [
-      `Your ${what.toLowerCase()} at ${site.name}, planned for ${IST.format(i.at)} IST, has been cancelled.`,
-      "We will contact you if we schedule a new time.",
-    ]);
+  const name = firstName(c.name);
+  const facts: [string, string][] = [
+    ["When", when(i.at)],
+    ["Duration", `${i.durationMin} minutes`],
+    ["Format", i.mode],
+  ];
+  if (i.meetingLink) facts.push(["Join link", i.meetingLink]);
+  if (i.location) facts.push(["Address", i.location]);
+  facts.push(["Interviewer", i.interviewer], ["Role", c.jobTitle], ["Reference", c.refCode]);
+
+  if (kind === "cancelled") {
+    const subject = `Interview cancelled: ${c.jobTitle}`;
+    const paras = [
+      `Your round ${i.round} interview for ${c.jobTitle}, planned for ${when(i.at)}, has been cancelled.`,
+      "We are sorry for any inconvenience. If we set up a new time, you will get a fresh invitation by email.",
+    ];
+    return {
+      to: [c.email],
+      subject,
+      html: render({
+        preheader: `Your interview on ${IST_DATE.format(i.at)} has been cancelled.`,
+        badge: "Interview cancelled",
+        tone: "grey",
+        headline: `Your interview is cancelled`,
+        blocks: [paraHtml(`Hi ${esc(name)},`), ...paras.map(para), details([["Was planned for", when(i.at)], ["Role", c.jobTitle], ["Reference", c.refCode]]), signoff],
+      }),
+      text: plain([`Hi ${name},`, "", ...paras.flatMap((t) => [t, ""]), `Role: ${c.jobTitle}`, `Reference: ${c.refCode}`, "", signoffText]),
+    };
+  }
+
   const scheduled = kind === "scheduled";
-  return candidateMail(
-    c,
-    scheduled ? `Interview invitation: ${what}` : `Interview updated: ${what}`,
-    [
-      scheduled
-        ? `We would like to invite you to a round ${i.round} interview for ${c.jobTitle} at ${site.name}.`
-        : `The details of your round ${i.round} interview for ${c.jobTitle} have changed. Here are the latest details.`,
-    ],
-    interviewRows(i),
-    ["If this time does not work for you, reply to this email and we will try to find another slot."],
-  );
+  const subject = scheduled ? `Interview invitation: ${c.jobTitle} on ${IST_DATE.format(i.at)}` : `Interview updated: ${c.jobTitle} on ${IST_DATE.format(i.at)}`;
+  const lead = scheduled
+    ? `We enjoyed reading your application and would like to meet you. Here are the details for your round ${i.round} interview for ${c.jobTitle}.`
+    : `The details of your round ${i.round} interview for ${c.jobTitle} have changed. Please use the updated details below.`;
+  const tips = i.meetingLink
+    ? ["Join from a quiet place with a stable internet connection.", "Keep a copy of your resume handy.", "Join a couple of minutes early to check your audio and camera."]
+    : i.location
+      ? ["Plan to arrive 10 minutes early.", "Bring a copy of your resume and a photo ID."]
+      : ["Keep your phone nearby and charged at the scheduled time.", "Keep a copy of your resume handy."];
+  const btns = [
+    ...(i.meetingLink ? [{ href: i.meetingLink, label: "Join interview" }] : []),
+    { href: calendarLink(c, i), label: "Add to Google Calendar" },
+  ];
+  return {
+    to: [c.email],
+    subject,
+    html: render({
+      preheader: `${when(i.at)} · ${i.mode} · ${i.durationMin} min`,
+      badge: scheduled ? `Interview · Round ${i.round}` : `Interview updated · Round ${i.round}`,
+      tone: scheduled ? "blue" : "amber",
+      headline: scheduled ? `Let's talk, ${name}` : "Your interview details changed",
+      blocks: [
+        para(lead),
+        details(facts, "Interview details"),
+        buttons(btns),
+        steps("Before your interview", tips),
+        divider,
+        small("Can't make this time? Reply to this email with a few times that suit you and we will try to reschedule."),
+        signoff,
+      ],
+    }),
+    text: plain([
+      `Hi ${name},`,
+      "",
+      lead,
+      "",
+      ...facts.map(([k, v]) => `${k}: ${v}`),
+      "",
+      `Add to Google Calendar: ${calendarLink(c, i)}`,
+      "",
+      "Before your interview:",
+      ...tips.map((t, n) => `${n + 1}. ${t}`),
+      "",
+      "Can't make this time? Reply to this email with a few times that suit you.",
+      "",
+      signoffText,
+    ]),
+  };
+}
+
+/* ================================================================= team */
+
+/** To the hiring team. Holds no contact details: they are in the panel, behind sign-in. */
+export function newApplicationAlertEmail(a: { applicationId: string; refCode: string; jobTitle: string; jobCode: string; experienceYears: number; location: string }): Mail {
+  const url = `${site.url}/bodhidesk/applications/${a.applicationId}`;
+  const subject = `New application: ${a.jobTitle} (${a.refCode})`;
+  const facts: [string, string][] = [
+    ["Role", `${a.jobTitle} (${a.jobCode})`],
+    ["Reference", a.refCode],
+    ["Experience", `${a.experienceYears} ${a.experienceYears === 1 ? "year" : "years"}`],
+    ["Lives in", a.location],
+  ];
+  return {
+    to: HIRING_TO,
+    subject,
+    idempotencyKey: `alert-${a.refCode}`,
+    html: render({
+      preheader: `${a.refCode} · ${a.experienceYears} yrs · ${a.location}`,
+      badge: "New application",
+      tone: "brand",
+      headline: `New application for ${a.jobTitle}`,
+      blocks: [details(facts), buttons([{ href: url, label: "Review in Bodhidesk" }]), small("The candidate's contact details and resume are only in the hiring panel, behind sign-in.")],
+      footer: `Sent to the ${site.name} hiring team. Change who gets these with HIRING_NOTIFY_TO.`,
+    }),
+    text: plain([`New application for ${a.jobTitle}.`, "", ...facts.map(([k, v]) => `${k}: ${v}`), "", `Review in Bodhidesk: ${url}`]),
+  };
 }
 
 /** To a new or existing admin: one-time link to set a password. */
 export function adminLinkEmail(a: { name: string; email: string; link: string; purpose: "invite" | "reset"; byName: string }): Mail {
   const invite = a.purpose === "invite";
-  const subject = invite ? `You have been added to the ${site.name} hiring panel` : `Reset your ${site.name} hiring panel password`;
+  const subject = invite ? `You've been added to the ${site.name} hiring panel` : `Reset your ${site.name} hiring panel password`;
   const lead = invite
-    ? `${a.byName} added you to the ${site.name} hiring panel (Bodhidesk). Choose your password to get started.`
-    : `${a.byName} sent you a link to set a new password for the ${site.name} hiring panel (Bodhidesk).`;
+    ? `${a.byName} added you to Bodhidesk, the ${site.name} hiring panel. Choose a password to get started.`
+    : `${a.byName} sent you a link to choose a new password for Bodhidesk, the ${site.name} hiring panel.`;
   return {
     to: [a.email],
     subject,
-    html: layout(
-      subject,
-      p(`Hi ${escapeHtml(a.name.trim().split(/\s+/)[0])},`) +
-        p(escapeHtml(lead)) +
-        button(a.link, invite ? "Set your password" : "Choose a new password") +
-        p(`<span style="color:#6e6e73;font-size:13px">The link works once and expires in 48 hours. If you did not expect this email, ignore it.</span>`),
-    ),
-    text: `Hi ${a.name.trim().split(/\s+/)[0]},\n\n${lead}\n\n${a.link}\n\nThe link works once and expires in 48 hours. If you did not expect this email, ignore it.`,
+    html: render({
+      preheader: invite ? "Set your password to start using Bodhidesk." : "Choose a new password for Bodhidesk.",
+      badge: invite ? "Team invite" : "Password reset",
+      tone: invite ? "brand" : "amber",
+      headline: invite ? `Welcome to Bodhidesk, ${firstName(a.name)}` : "Choose a new password",
+      blocks: [
+        para(lead),
+        buttons([{ href: a.link, label: invite ? "Set your password" : "Choose a new password" }]),
+        small("This link works once and expires in 48 hours. If you did not expect this email, you can ignore it."),
+      ],
+      footer: `Sent by the ${site.name} hiring panel.`,
+    }),
+    text: plain([`Hi ${firstName(a.name)},`, "", lead, "", a.link, "", "This link works once and expires in 48 hours. If you did not expect this email, ignore it."]),
+  };
+}
+
+/** To contact@, from the website contact form. */
+export function contactEnquiryEmail(d: { name: string; email: string; phone: string; company: string; teamSize: string; message: string }): Mail {
+  const facts: [string, string][] = [
+    ["Name", d.name],
+    ["Email", d.email],
+    ["Phone", d.phone || "—"],
+    ["Company", d.company || "—"],
+    ["Team size", d.teamSize || "—"],
+  ];
+  return {
+    to: [site.email],
+    replyTo: d.email,
+    subject: `Website enquiry from ${d.name}${d.company ? ` (${d.company})` : ""}`,
+    html: render({
+      preheader: d.message.slice(0, 120),
+      badge: "Website enquiry",
+      tone: "brand",
+      headline: `New enquiry from ${d.name}`,
+      blocks: [
+        details(facts),
+        `<div style="margin:0 0 20px;padding:16px 18px;border-left:3px solid ${C.brand};background:${C.panel};border-radius:0 10px 10px 0;font-size:15px;line-height:1.6;color:${C.ink};white-space:pre-wrap">${esc(d.message)}</div>`,
+        small(`Reply to this email to answer ${d.name} directly.`),
+      ],
+      footer: `Sent from the contact form on ${host}.`,
+    }),
+    text: plain(["New enquiry from the contact form.", "", ...facts.map(([k, v]) => `${k}: ${v}`), "", d.message, "", `Reply to this email to answer ${d.name} directly.`]),
   };
 }

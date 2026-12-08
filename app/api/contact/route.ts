@@ -1,8 +1,6 @@
 import { z } from "zod";
-import { site } from "@/content/site";
-import { escapeHtml } from "@/lib/careers/richtext";
 import { hashIp } from "@/lib/server/crypto";
-import { isEmailConfigured, sendEmail } from "@/lib/server/email";
+import { contactEnquiryEmail, isEmailConfigured, sendEmail } from "@/lib/server/email";
 import { isDbConfigured } from "@/lib/server/env";
 import { isLimited, recordHit } from "@/lib/server/rate-limit";
 import { clientInfoFrom, isSameOrigin } from "@/lib/server/request";
@@ -53,25 +51,6 @@ export async function POST(request: Request) {
     await recordHit("contact_ip", ipHash).catch(() => {});
   }
 
-  const pairs: [string, string][] = [
-    ["Name", d.name],
-    ["Email", d.email],
-    ["Phone", d.phone || "—"],
-    ["Company", d.company || "—"],
-    ["Team size", d.teamSize || "—"],
-  ];
-  const ok = await sendEmail({
-    to: [site.email],
-    replyTo: d.email,
-    subject: `Website enquiry from ${d.name}${d.company ? ` (${d.company})` : ""}`,
-    html:
-      `<p style="margin:0 0 12px">New enquiry from the contact form on ${escapeHtml(site.url)}.</p>` +
-      `<table cellspacing="0" cellpadding="0" style="font-size:14px;margin:0 0 16px">${pairs
-        .map(([k, v]) => `<tr><td style="padding:3px 16px 3px 0;color:#6e6e73">${k}</td><td>${escapeHtml(v)}</td></tr>`)
-        .join("")}</table>` +
-      `<p style="margin:0;white-space:pre-wrap">${escapeHtml(d.message)}</p>` +
-      `<p style="margin:16px 0 0;color:#6e6e73;font-size:13px">Reply to this email to answer ${escapeHtml(d.name)} directly.</p>`,
-    text: `New enquiry from the contact form.\n\n${pairs.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${d.message}\n\nReply to this email to answer ${d.name} directly.`,
-  });
+  const ok = await sendEmail(contactEnquiryEmail(d));
   return ok ? json(200, { ok: true }) : json(502, { error: "send_failed" });
 }
