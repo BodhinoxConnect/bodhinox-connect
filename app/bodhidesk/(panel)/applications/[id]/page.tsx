@@ -143,7 +143,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <>
                 <h3 className="mb-4 text-small font-semibold">{interviews.length ? "Schedule another round" : "Schedule an interview"}</h3>
                 <InterviewForm applicationId={app.id} submitLabel="Schedule interview" />
-                <p className="mt-3 text-micro text-muted-foreground">Scheduling moves the candidate to Interview scheduled. Send the invite yourself; nothing is emailed.</p>
+                <p className="mt-3 text-micro text-muted-foreground">Scheduling moves the candidate to Interview scheduled and emails them the invitation. Changing or cancelling the interview emails them too. Notes for the interviewer stay private.</p>
               </>
             ) : !interviews.length ? (
               <p className="text-small text-muted-foreground">Interviews can be scheduled while a candidate is active.</p>
