@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/careers/ApplyForm";
+import { StickyApplyBar } from "@/components/careers/StickyApplyBar";
 import { JobBody } from "@/components/careers/JobBody";
 import { JobFacts } from "@/components/careers/JobFacts";
 import { Badge } from "@/components/ui/Badge";
@@ -145,11 +146,7 @@ export default async function Page({ params }: Props) {
       </div>
 
       {job.accepting ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-glass p-3 backdrop-blur-xl lg:hidden">
-          <a href="#apply" className={`${buttonClasses({ variant: "primary", size: "md" })} w-full`}>
-            Apply now
-          </a>
-        </div>
+        <StickyApplyBar />
       ) : null}
     </Container>
   );

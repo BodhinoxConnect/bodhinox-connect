@@ -188,7 +188,7 @@ export function ApplyForm({ jobId, jobTitle, internship, email }: { jobId: strin
           <span className="sr-only">with an asterisk</span> are required.
         </p>
 
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
           <Field id={id("full_name")} label="Full name" required error={err("full_name")}>
             {input("full_name", { autoComplete: "name", "aria-required": true })}
           </Field>
@@ -243,7 +243,7 @@ export function ApplyForm({ jobId, jobTitle, internship, email }: { jobId: strin
             <label
               htmlFor={id("resume")}
               className={cx(
-                "flex cursor-pointer items-center gap-3 rounded-control border border-dashed bg-card px-4 py-4 transition-colors hover:border-primary",
+                "flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-control border border-dashed bg-card px-4 py-4 transition-colors hover:border-primary",
                 err("resume") ? "border-destructive" : "border-input",
               )}
             >

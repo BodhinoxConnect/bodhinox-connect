@@ -22,7 +22,7 @@ type FieldProps = {
 /** Label, optional hint, control and error, wired with ids for aria-describedby. */
 export function Field({ id, label, required, optional, hint, error, className, children }: FieldProps) {
   return (
-    <div className={className}>
+    <div className={cx("min-w-0", className)}>
       <label htmlFor={id} className="text-small font-semibold text-foreground">
         {label} {required ? <span aria-hidden>*</span> : null}
         {optional ? <span className="font-normal text-muted-foreground">(optional)</span> : null}
@@ -53,7 +53,7 @@ export function TextInput({ error, className, ...rest }: InputHTMLAttributes<HTM
 }
 
 export function TextArea({ error, className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement> & { error?: string | null; ref?: Ref<HTMLTextAreaElement> }) {
-  return <textarea {...rest} className={cx(inputClass, "resize-y", borderFor(error), className)} />;
+  return <textarea {...rest} className={cx(inputClass.replace("rounded-control", "rounded-2xl"), "resize-y", borderFor(error), className)} />;
 }
 
 export function Select({ error, className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { error?: string | null }) {
