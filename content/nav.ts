@@ -31,6 +31,7 @@ export const resourcesNav: (NavLink & { description: string })[] = [
   { label: "WhatsApp Business Platform", href: "/whatsapp-business-platform", description: "How we use Meta's Cloud API" },
   { label: "Security", href: "/security", description: "How we protect your data" },
   { label: "About", href: "/about", description: "Who builds Bodhinox Connect" },
+  { label: "Careers", href: "/careers", description: "Open roles at Bodhinox Connect" },
   { label: "Contact", href: "/contact", description: "Book a demo or ask a question" },
 ];
 
@@ -59,6 +60,7 @@ export const footerNav: FooterColumn[] = [
       { label: "Guides", href: "/guides" },
       ...guides.map((g) => ({ label: g.seoTitle, href: g.href })),
       { label: "About", href: "/about" },
+      { label: "Careers", href: "/careers" },
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -128,6 +130,7 @@ export const routes: RouteEntry[] = [
     priority: 0.8,
   })),
   { path: "/about", label: "About", section: "Company", changeFrequency: "yearly", priority: 0.5 },
+  { path: "/careers", label: "Careers", section: "Company", changeFrequency: "weekly", priority: 0.6 },
   { path: "/contact", label: "Contact", section: "Company", changeFrequency: "yearly", priority: 0.5 },
   { path: "/sitemap", label: "Sitemap", section: "Company", changeFrequency: "monthly", priority: 0.3 },
   { path: "/privacy", label: "Privacy policy", section: "Legal", changeFrequency: "yearly", priority: 0.3 },

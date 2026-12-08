@@ -3,6 +3,7 @@ import { ContactDetails, OperatorSentence, SupportEmail } from "@/components/leg
 import { LegalPage, type LegalSection } from "@/components/legal/LegalPage";
 import { company, formatAddress } from "@/content/company";
 import { legalLinks } from "@/content/nav";
+import { RETENTION_MONTHS } from "@/content/careers";
 import { site } from "@/content/site";
 import { pageMetadata } from "@/lib/seo";
 
@@ -255,6 +256,10 @@ const sections: LegalSection[] = [
             <strong>Messages you send us through this website:</strong> for as long as needed to answer you and keep a
             record of the conversation.
           </li>
+          <li>
+            <strong>Job applications and resumes:</strong> {RETENTION_MONTHS} months after the role closes, then deleted,
+            unless you are hired (see <a href="#job-applicants">section 12</a>).
+          </li>
         </ul>
         <p>A workspace can delete individual contacts and their conversations at any time.</p>
       </>
@@ -346,14 +351,38 @@ const sections: LegalSection[] = [
         </p>
         <p>
           The {site.name} app uses only the cookies the service needs to keep you signed in and protect forms from
-          cross-site requests. We do not use advertising or third-party tracking cookies.
+          cross-site requests. We do not use advertising or third-party tracking cookies. Our own hiring panel on this
+          website sets one sign-in cookie, for our team members only.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "job-applicants",
+    title: "12. If you apply for a job with us",
+    content: (
+      <>
+        <p>
+          When you apply for a role on our <Link href="/careers">careers page</Link>, we collect the details you enter
+          (name, email, phone, city, current role, experience, notice period, expected pay, links and cover note) and the
+          resume you upload. We also record when you gave consent and a one-way hash of your IP address to stop abuse.
+        </p>
+        <p>
+          We use this only to assess your application, contact you about it, and keep a record of our hiring decisions.
+          Only the people on our team who run hiring can see it. Your resume is stored in a private cloud storage bucket
+          in Singapore and is never public; team members download it through short-lived links.
+        </p>
+        <p>
+          We keep applications for {RETENTION_MONTHS} months after the role closes, then delete them, including the
+          resume file, unless you are hired. You can ask us to delete your application sooner, or to see or correct it,
+          by writing to <SupportEmail />.
         </p>
       </>
     ),
   },
   {
     id: "changes",
-    title: "12. Changes",
+    title: "13. Changes",
     content: (
       <p>
         We may update this policy. We will post the new version here with its date, and tell account holders about
@@ -363,7 +392,7 @@ const sections: LegalSection[] = [
   },
   {
     id: "contact",
-    title: "13. Contact and grievances",
+    title: "14. Contact and grievances",
     content: (
       <>
         <p>

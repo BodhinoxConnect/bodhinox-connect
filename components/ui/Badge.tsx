@@ -7,7 +7,7 @@ type BadgeProps = {
    * neutral for labels, primary for "Most popular", success for "Live" or
    * "Approved", warning for "Coming soon" style notes, outline for quiet tags.
    */
-  tone?: "neutral" | "primary" | "success" | "warning" | "outline";
+  tone?: "neutral" | "primary" | "success" | "warning" | "outline" | "destructive";
   className?: string;
 };
 
@@ -17,6 +17,7 @@ const tones = {
   success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   outline: "border border-border text-muted-foreground",
+  destructive: "bg-destructive-soft text-destructive",
 } as const;
 
 /** The CRM's 20px pill badge. */

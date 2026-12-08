@@ -263,3 +263,115 @@ export function articleJsonLd(a: ArticleInput) {
 
 
 
+
+/* --------------------------------------------------------------------------
+   JobPosting (Google for Jobs). Only for jobs that are taking applications.
+   -------------------------------------------------------------------------- */
+
+export type JobPostingInput = {
+  title: string;
+  slug: string;
+  job_code: string;
+  /** HTML description, already escaped (lib/careers/richtext.ts). */
+  descriptionHtml: string;
+  posted_at: Date;
+  application_deadline: string | null;
+  employment_type: "full_time" | "part_time" | "contract" | "internship";
+  work_mode: "onsite" | "hybrid" | "remote";
+  locations: { city: string; region: string; country: string }[];
+  remoteCountryNames: string[];
+  internship_paid: boolean | null;
+  comp_min: number | null;
+  comp_max: number | null;
+  comp_currency: string;
+  comp_period: "hour" | "month" | "year" | null;
+  comp_visible: boolean;
+  experience_min_years: number;
+  education_level: string | null;
+  openings: number;
+};
+
+const EMPLOYMENT_TYPE = { full_time: "FULL_TIME", part_time: "PART_TIME", contract: "CONTRACTOR", internship: "INTERN" } as const;
+const CREDENTIAL = {
+  high_school: "high school",
+  diploma: "associate degree",
+  bachelors: "bachelor degree",
+  masters: "postgraduate degree",
+  certificate: "professional certificate",
+} as const;
+
+/** ISO date-time in IST (+05:30). */
+function istIso(d: Date): string {
+  const shifted = new Date(d.getTime() + 330 * 60 * 1000);
+  return `${shifted.toISOString().slice(0, 19)}+05:30`;
+}
+
+export function jobPostingJsonLd(j: JobPostingInput) {
+  const url = absoluteUrl(`/careers/${j.slug}`);
+  const unpaid = j.employment_type === "internship" && j.internship_paid === false;
+  const showPay = j.comp_visible && !unpaid && (j.comp_min !== null || j.comp_max !== null) && j.comp_period;
+  const unit = { hour: "HOUR", month: "MONTH", year: "YEAR" } as const;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: j.title,
+    description: j.descriptionHtml,
+    identifier: { "@type": "PropertyValue", name: site.name, value: j.job_code },
+    datePosted: istIso(new Date(j.posted_at)),
+    ...(j.application_deadline ? { validThrough: `${j.application_deadline}T23:59:59+05:30` } : {}),
+    employmentType: EMPLOYMENT_TYPE[j.employment_type],
+    hiringOrganization: {
+      "@type": "Organization",
+      "@id": ORG_ID,
+      name: site.name,
+      sameAs: site.url,
+      logo: absoluteUrl("/logo.png"),
+    },
+    ...(j.work_mode === "remote"
+      ? {
+          jobLocationType: "TELECOMMUTE",
+          applicantLocationRequirements: j.remoteCountryNames.map((name) => ({ "@type": "Country", name })),
+        }
+      : {
+          jobLocation: j.locations.map((l) => ({
+            "@type": "Place",
+            address: { "@type": "PostalAddress", addressLocality: l.city, addressRegion: l.region, addressCountry: l.country },
+          })),
+        }),
+    ...(showPay
+      ? {
+          baseSalary: {
+            "@type": "MonetaryAmount",
+            currency: j.comp_currency,
+            value: {
+              "@type": "QuantitativeValue",
+              ...(j.comp_min !== null && j.comp_max !== null && j.comp_max !== j.comp_min
+                ? { minValue: j.comp_min, maxValue: j.comp_max }
+                : { value: j.comp_min ?? j.comp_max }),
+              unitText: unit[j.comp_period as "hour" | "month" | "year"],
+            },
+          },
+        }
+      : {}),
+    ...(j.experience_min_years > 0
+      ? {
+          experienceRequirements: {
+            "@type": "OccupationalExperienceRequirements",
+            monthsOfExperience: Math.round(j.experience_min_years * 12),
+          },
+        }
+      : {}),
+    ...(j.education_level && j.education_level in CREDENTIAL
+      ? {
+          educationRequirements: {
+            "@type": "EducationalOccupationalCredential",
+            credentialCategory: CREDENTIAL[j.education_level as keyof typeof CREDENTIAL],
+          },
+        }
+      : {}),
+    totalJobOpenings: j.openings,
+    directApply: true,
+    url,
+  };
+}

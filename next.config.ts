@@ -42,6 +42,32 @@ const nextConfig: NextConfig = {
         has: [{ type: "host", value: "(?<vercelHost>.+)\\.vercel\\.app" }],
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
+      // The hiring panel: never cached, never indexed, never framed. Later entries win.
+      {
+        source: "/bodhidesk/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
+      {
+        source: "/bodhidesk",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
+      {
+        source: "/api/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
     ];
   },
 };

@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "./cx";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "md" | "lg" | "sm";
 
 type CommonProps = {
@@ -36,6 +36,8 @@ const variants: Record<Variant, string> = {
   primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
   secondary: "border border-border bg-card text-foreground shadow-[0_1px_2px_#0000000a] hover:bg-accent",
   ghost: "text-foreground hover:bg-accent",
+  /** Irreversible actions (hiring panel deletes). */
+  danger: "bg-destructive text-primary-foreground hover:opacity-90",
 };
 
 // md and lg meet the 44px target; sm (36px) is only for dense rows inside mock-ups.
