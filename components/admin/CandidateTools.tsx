@@ -37,7 +37,12 @@ export function StatusActions({ id, status, role }: { id: string; status: Applic
               needsReason || to === "hired"
                 ? {
                     title: `${label}?`,
-                    body: to === "rejected" ? "The candidate is not told automatically. Note why, for the team." : undefined,
+                    body:
+                      to === "rejected"
+                        ? "The candidate is emailed a polite note that they were not selected. Your reason is not included."
+                        : to === "hired"
+                          ? "The candidate is emailed a welcome note."
+                          : undefined,
                     inputLabel: needsReason ? "Reason (only the team sees this)" : "Note (optional)",
                     inputRequired: needsReason,
                     confirmLabel: label,
@@ -49,6 +54,7 @@ export function StatusActions({ id, status, role }: { id: string; status: Applic
           </ActionButton>
         );
       })}
+      <p className="basis-full text-small text-muted-foreground">The candidate is emailed about each move, except Withdrawn.</p>
     </div>
   );
 }

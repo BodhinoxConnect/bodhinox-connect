@@ -133,6 +133,130 @@ export function newApplicationAlertEmail(a: { applicationId: string; refCode: st
   };
 }
 
+/* ------------------------------------------------- candidate follow-ups */
+
+type Candidate = { name: string; email: string; refCode: string; jobTitle: string };
+
+const firstName = (n: string) => n.trim().split(/\s+/)[0];
+const signoff = `Thanks,<br>The ${escapeHtml(site.name)} hiring team`;
+const signoffText = `Thanks,\nThe ${site.name} hiring team`;
+
+/** Builds a candidate email from paragraphs (plain text, escaped here) and optional detail rows. */
+function candidateMail(c: Candidate, subject: string, paras: string[], details?: [string, string][], after?: string[]): Mail {
+  const all = [...(details ?? []), ["Reference", c.refCode] as [string, string]];
+  return {
+    to: [c.email],
+    subject,
+    html: layout(
+      subject,
+      p(`Hi ${escapeHtml(firstName(c.name))},`) +
+        paras.map((t) => p(escapeHtml(t))).join("") +
+        rows(all) +
+        (after ?? []).map((t) => p(escapeHtml(t))).join("") +
+        p(signoff),
+    ),
+    text: [
+      `Hi ${firstName(c.name)},`,
+      "",
+      ...paras.flatMap((t) => [t, ""]),
+      ...all.map(([k, v]) => `${k}: ${v}`),
+      "",
+      ...(after ?? []).flatMap((t) => [t, ""]),
+      signoffText,
+    ].join("\n"),
+  };
+}
+
+/** Candidate emails for status changes. Returns null for statuses that send nothing. */
+export function statusEmail(c: Candidate, to: string): Mail | null {
+  const role = c.jobTitle;
+  switch (to) {
+    case "shortlisted":
+      return candidateMail(c, `You've been shortlisted for ${role}`, [
+        `Good news: your application for ${role} at ${site.name} has been shortlisted.`,
+        "Our team will contact you soon about the next step, usually an interview.",
+      ]);
+    case "qualified":
+      return candidateMail(c, `Update on your application for ${role}`, [
+        `Congratulations, you have cleared the interview process for ${role} at ${site.name}.`,
+        "Our team will be in touch shortly with the next steps.",
+      ]);
+    case "hired":
+      return candidateMail(c, `Welcome to ${site.name}`, [
+        `We are delighted to confirm that you have been selected for ${role} at ${site.name}.`,
+        "Our team will contact you with your offer details and joining information.",
+      ]);
+    case "on_hold":
+      return candidateMail(c, `Update on your application for ${role}`, [
+        `Your application for ${role} at ${site.name} is currently on hold.`,
+        "This is not a rejection. We will get back to you as soon as we can move forward.",
+      ]);
+    case "rejected":
+      return candidateMail(c, `Update on your application for ${role}`, [
+        `Thank you for your interest in ${role} at ${site.name} and for the time you spent on your application.`,
+        "After careful review, we have decided not to move forward with your application for this role.",
+        "We will keep your details on file and encourage you to apply for future openings that match your profile.",
+      ]);
+    default:
+      return null;
+  }
+}
+
+export type InterviewMailInput = {
+  round: number;
+  at: Date;
+  durationMin: number;
+  mode: string; // label, e.g. "Video call"
+  meetingLink: string | null;
+  location: string | null;
+  interviewer: string;
+};
+
+const IST = new Intl.DateTimeFormat("en-IN", {
+  timeZone: "Asia/Kolkata",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  hour12: true,
+});
+
+function interviewRows(i: InterviewMailInput): [string, string][] {
+  const r: [string, string][] = [
+    ["When", `${IST.format(i.at)} IST`],
+    ["Duration", `${i.durationMin} minutes`],
+    ["Format", i.mode],
+  ];
+  if (i.meetingLink) r.push(["Meeting link", i.meetingLink]);
+  if (i.location) r.push(["Location", i.location]);
+  r.push(["With", i.interviewer]);
+  return r;
+}
+
+/** Interview invite, change or cancellation. */
+export function interviewEmail(c: Candidate, i: InterviewMailInput, kind: "scheduled" | "updated" | "cancelled"): Mail {
+  const what = `Round ${i.round} interview for ${c.jobTitle}`;
+  if (kind === "cancelled")
+    return candidateMail(c, `${what} cancelled`, [
+      `Your ${what.toLowerCase()} at ${site.name}, planned for ${IST.format(i.at)} IST, has been cancelled.`,
+      "We will contact you if we schedule a new time.",
+    ]);
+  const scheduled = kind === "scheduled";
+  return candidateMail(
+    c,
+    scheduled ? `Interview invitation: ${what}` : `Interview updated: ${what}`,
+    [
+      scheduled
+        ? `We would like to invite you to a round ${i.round} interview for ${c.jobTitle} at ${site.name}.`
+        : `The details of your round ${i.round} interview for ${c.jobTitle} have changed. Here are the latest details.`,
+    ],
+    interviewRows(i),
+    ["If this time does not work for you, reply to this email and we will try to find another slot."],
+  );
+}
+
 /** To a new or existing admin: one-time link to set a password. */
 export function adminLinkEmail(a: { name: string; email: string; link: string; purpose: "invite" | "reset"; byName: string }): Mail {
   const invite = a.purpose === "invite";
